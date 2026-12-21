@@ -4,6 +4,10 @@
 Умеет: нарезка дублей, скорость, punch-in (укрупнение), склейка, белая вспышка
 на стыке, пословные титры, музыка с приглушением под голос (ducking), общий LUT,
 нормализация громкости до -14 LUFS, стоп-кадры на стыках для листа непрерывности.
+Для горизонтальных исходников: "crop" [w, h, x, y] вырезает вертикальный кадр
+(x может быть выражением ffmpeg от t, чтобы вести камеру за спикером),
+"anchor_y" держит лицо при punch-in, "cutaways" кладут перебивку поверх,
+не прерывая звук основного плана.
 
 Запуск:
     python3 scripts/assemble.py shots.json            # собрать
@@ -38,10 +42,14 @@ def build(cfg, base):
         a, b = s["in"], s["out"]
         speed = s.get("speed", 1.0)
         punch = s.get("punch", 1.0)  # 1.2 = на 20 % крупнее
-        v = (f"[{i}:v]trim={a}:{b},setpts=(PTS-STARTPTS)/{speed},"
-             f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},")
+        v = f"[{i}:v]trim={a}:{b},setpts=(PTS-STARTPTS)/{speed},"
+        src_crop = s.get("crop") or cfg.get("crop")  # [w, h, x, y] в пикселях исходника
+        if src_crop:
+            v += "crop={}:{}:{}:{},".format(*src_crop)
+        v += f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
         if punch != 1.0:
-            v += f"crop=iw/{punch}:ih/{punch},scale={W}:{H},"
+            ay = s.get("anchor_y", 0.5)  # 0 = держать верх кадра (лицо), 0.5 = центр
+            v += f"crop=iw/{punch}:ih/{punch}:(iw-ow)/2:(ih-oh)*{ay},scale={W}:{H},"
         v += f"fps={fps},setsar=1,format=yuv420p[v{i}]"
         chains.append(v)
         if s.get("mute") or not s.get("has_audio", True):
@@ -57,8 +65,22 @@ def build(cfg, base):
     n = len(shots)
     chains.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]")
 
+    # перебивки (cutaways): картинка поверх, звук основного плана продолжается
+    cur = "[vc]"
+    for j, c in enumerate(cfg.get("cutaways", [])):
+        idx = sum(1 for x in inputs if x == "-i")
+        inputs += ["-i", p(c["file"])]
+        dur = c["out"] - c["in"]
+        cv = f"[{idx}:v]trim={c['in']}:{c['out']},setpts=PTS-STARTPTS+{c['at']}/TB,"
+        if c.get("crop"):
+            cv += "crop={}:{}:{}:{},".format(*c["crop"])
+        cv += f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},setsar=1,format=yuv420p[cw{j}]"
+        chains.append(cv)
+        chains.append(f"{cur}[cw{j}]overlay=enable='between(t,{c['at']},{c['at'] + dur})':eof_action=pass[co{j}]")
+        cur = f"[co{j}]"
+
     # белые вспышки на стыках
-    cur, k = "[vc]", 0
+    k = 0
     for ft in cfg.get("flashes", []):
         chains.append(f"color=white:s={W}x{H}:r={fps}:d=0.3,format=rgba,"
                       f"fade=in:st=0:d=0.08:alpha=1,fade=out:st=0.08:d=0.22:alpha=1,"
@@ -91,7 +113,7 @@ def build(cfg, base):
     # музыка + ducking под голос, нормализация
     aud = "[ac]"
     if cfg.get("music"):
-        mi = n
+        mi = sum(1 for x in inputs if x == "-i")
         inputs += ["-stream_loop", "-1", "-i", p(cfg["music"])]
         mv = cfg.get("music_volume", 0.6)
         chains.append(f"[{mi}:a]atrim=0:{total},volume={mv},aresample=48000,"
