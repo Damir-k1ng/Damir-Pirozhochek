@@ -31,6 +31,10 @@ python3 scripts/assemble.py scripts/shots.example.json
 cd templates/remotion-reels && npm install && npm run render
 ```
 
+## Каталог видео-скиллов
+
+Десять открытых проектов, с которыми работает скилл: HyperFrames, OpenMontage, Video Use, Lemo-Opuscar, Video Shotcraft, Brag, AutoClip, OpenMotion, Rea Video и FFmpeg Skill. Что каждый делает, лицензии и какой брать под задачу: [`docs/video-skills.md`](docs/video-skills.md). Поставить все сразу: `bash scripts/install-video-skills.sh`.
+
 ## Установка
 
 **Claude (claude.ai / Claude Code):** скачайте папку `skills/ai-film-production` и загрузите её в разделе Skills, или положите в `~/.claude/skills/ai-film-production/SKILL.md`.

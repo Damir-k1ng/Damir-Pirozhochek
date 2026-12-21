@@ -1,0 +1,33 @@
+# Каталог видео-скиллов
+
+Десять открытых проектов, которые дополняют `ai-film-production`. Мы не копируем их код в репозиторий: у каждого своя лицензия, а OpenMontage распространяется под AGPL-3.0. Здесь ссылки, назначение и маршрутизация. Поставить их локально можно одной командой: `bash scripts/install-video-skills.sh` (клонирует в `vendor/`, папка не коммитится).
+
+| # | Проект | Что делает | Лицензия | Установка |
+|---|---|---|---|---|
+| 1 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Монтаж из исходников: HTML-композиции, титры, графика, рендер в MP4 | Apache-2.0 | `npx skills add heygen-com/hyperframes` |
+| 2 | [OpenMontageInc/OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | Видео из текстового промпта: сценарий, планы, сборка | AGPL-3.0, только ссылка | `git clone` |
+| 3 | [browser-use/video-use](https://github.com/browser-use/video-use) | Вырезает слова-паразиты и паузы по транскрипту | MIT, нужен ключ ElevenLabs | `git clone` + `uv sync` |
+| 4 | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | 99 киностилей для генерации и грейда | не указана, только ссылка | `git clone` |
+| 5 | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | Промо-ролики продукта на Remotion | Apache-2.0 | `git clone` |
+| 6 | [latent-spaces/brag](https://github.com/latent-spaces/brag) | Лонч-видео продукта | MIT | `git clone` |
+| 7 | [zhouxiaoka/autoclip](https://github.com/zhouxiaoka/autoclip) | Нарезка длинного видео на клипы 9:16, трекинг спикера, субтитры | MIT | `npx skills add zhouxiaoka/autoclip` |
+| 8 | [nexu-io/openmotion](https://github.com/nexu-io/openmotion) | Моушн-графика: плашки, счётчики, анимированный текст | Apache-2.0 | `git clone` |
+| 9 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | Покадровый разбор референса: планы, монтаж, ритм | Apache-2.0 | `git clone` |
+| 10 | [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | 41 инструмент FFmpeg: тишина, 9:16, субтитры с караоке, громкость, проверка под платформу | MIT, без ключей | `npx ffmpeg-skill setup` |
+
+## Какой инструмент брать
+
+| Задача | Инструмент |
+|---|---|
+| Разобрать образец по кадрам | rea-video, затем раздел «Формат: рекламный Reels» в SKILL.md |
+| Выступление или подкаст в Reels | autoclip (выбор фрагментов, 9:16 со спикером), затем ffmpeg-skill |
+| Убрать паузы и «эээ» | ffmpeg-skill `silence.py`; по словам: video-use |
+| Субтитры по словам | ffmpeg-skill `caption.py --transcribe --animate pop --karaoke` |
+| Плашки, счётчики, моушн | openmotion или hyperframes |
+| Финальная сборка по сценарию | наш `scripts/assemble.py` или `templates/remotion-reels` |
+| Промо или лонч продукта | video-shotcraft, brag |
+| Ролик целиком из промпта | OpenMontage + генерации по SKILL.md |
+| Стиль и цвет | lemo-opuscar как библиотека референсов, LUT через assemble.py |
+| Проверка под Instagram/TikTok | ffmpeg-skill `check.py --platform` |
+
+Звёзды и лицензии проверены 21.12.2026. Права на каждый проект принадлежат его авторам.

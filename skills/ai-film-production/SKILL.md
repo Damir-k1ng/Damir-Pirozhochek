@@ -217,6 +217,14 @@ ffmpeg -i edit.mp4 -vf "fps=4,scale=150:-1,tile=11x8" -frames:v 1 sheet.jpg
 - **Что выбрать:** ffmpeg для быстрых черновиков без зависимостей, Remotion для анимированной графики и брендовых шаблонов.
 - **Порядок:** список планов → `shots.json`/`reels.json` → удары музыки → секунды склеек, вспышек и титров → черновик (`"preset": "veryfast"` или `npm run still`) → проверка стоп-кадров стыков → финальный рендер → чек-лист перед экспортом.
 
+## Внешние видео-скиллы (каталог docs/video-skills.md)
+
+Ставятся `bash scripts/install-video-skills.sh` в `vendor/`. Код не копируй в наш репозиторий, только ссылайся.
+- **Разбор образца:** rea-video. **Выступление в Reels:** autoclip (фрагменты, 9:16 по спикеру), затем ffmpeg-skill.
+- **ffmpeg-skill** (`npx ffmpeg-skill setup`, без ключей): `silence.py` убрать паузы, `fit.py --aspect 9:16 --fit crop`, `caption.py --transcribe --animate pop --karaoke`, `check.py --platform instagram`.
+- **Слова-паразиты:** video-use (нужен ключ ElevenLabs). **Моушн и плашки:** openmotion, hyperframes. **Промо продукта:** video-shotcraft, brag. **Ролик из промпта:** OpenMontage. **Стили:** lemo-opuscar.
+- Титры только по реальному транскрипту. Нет движка распознавания: попроси текст, не придумывай речь.
+
 ## Шаблоны
 
 ### Список планов (пример: сцена с сейфом, 30 с)
