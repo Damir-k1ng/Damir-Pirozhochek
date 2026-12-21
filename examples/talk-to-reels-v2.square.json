@@ -1,0 +1,181 @@
+{
+ "size": [
+  1080,
+  1080
+ ],
+ "fps": 30,
+ "output": "/tmp/v2/square.mp4",
+ "shots": [
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 0,
+   "out": 1.82,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ]
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 2.3,
+   "out": 3.66,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ],
+   "punch": 1.18,
+   "anchor_y": 0.3
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 4.39,
+   "out": 6.1,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ]
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 6.1,
+   "out": 7.8,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ],
+   "punch": 1.18,
+   "anchor_y": 0.3
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 7.8,
+   "out": 11.2,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ]
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 11.2,
+   "out": 14.15,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ],
+   "punch": 1.18,
+   "anchor_y": 0.3
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 14.15,
+   "out": 17.0,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ]
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 17.0,
+   "out": 18.42,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ],
+   "punch": 1.18,
+   "anchor_y": 0.3
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 18.71,
+   "out": 19.48,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ]
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 19.79,
+   "out": 22.7,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ],
+   "punch": 1.18,
+   "anchor_y": 0.3
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 23.12,
+   "out": 24.3,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ]
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 24.3,
+   "out": 26.4,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ],
+   "punch": 1.18,
+   "anchor_y": 0.3
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 26.4,
+   "out": 29.59,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ]
+  },
+  {
+   "file": "/tmp/v2/talk.mp4",
+   "in": 30.07,
+   "out": 31.79,
+   "crop": [
+    592,
+    592,
+    290,
+    0
+   ],
+   "punch": 1.18,
+   "anchor_y": 0.3
+  }
+ ],
+ "flashes": [],
+ "preset": "medium",
+ "crf": 18
+}
