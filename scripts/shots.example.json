@@ -1,0 +1,23 @@
+{
+  "size": [1080, 1920],
+  "fps": 30,
+  "output": "reels_v1.mp4",
+  "music": "music.mp3",
+  "music_volume": 0.5,
+  "duck": true,
+  "lut": "look.cube",
+  "shots": [
+    {"file": "take1.mp4", "in": 2.0, "out": 5.0, "note": "хук: герой + заголовок"},
+    {"file": "take2.mp4", "in": 0.5, "out": 4.5, "speed": 1.25, "note": "B-roll ремесла"},
+    {"file": "take3.mp4", "in": 1.0, "out": 3.0, "note": "проблема"},
+    {"file": "take3.mp4", "in": 3.0, "out": 5.0, "punch": 1.2, "note": "поворот: punch-in"}
+  ],
+  "flashes": [3.0],
+  "caption_style": {"size": 84, "y": 0.68, "color": "white"},
+  "captions": [
+    {"text": "MY NAME'S DAMIR", "start": 0.0, "end": 1.2, "size": 120, "y": 0.15},
+    {"text": "MY SECRET", "start": 6.2, "end": 6.8},
+    {"text": "MY SECRET TO GROWING", "start": 6.8, "end": 8.2},
+    {"text": "SO I LET AI DO IT", "start": 8.2, "end": 10.2, "color": "#D7FF3A"}
+  ]
+}

@@ -215,6 +215,52 @@ ffmpeg -i voice.wav -i music.mp3 -filter_complex "[1][0]sidechaincompress=thresh
 ffmpeg -i edit.mp4 -vf "fps=4,scale=150:-1,tile=11x8" -frames:v 1 sheet.jpg
 ```
 
+## Готовые сборщики (репозиторий Damir-Pirozhochek)
+
+Репозиторий: https://github.com/Damir-k1ng/Damir-Pirozhochek. Если файлов нет под рукой, клонируй его. Оба сборщика проверены рендером.
+
+### ffmpeg: `scripts/assemble.py`
+Собирает ролик одной командой ffmpeg по `shots.json`: нарезка, скорость, punch-in, склейка, белые вспышки, пословные титры (с автоподбором кегля), музыка с ducking под голос, общий LUT, громкость −14 LUFS, стоп-кадры до и после каждого стыка (папка `<имя>_cuts/` для листа непрерывности).
+```bash
+python3 scripts/assemble.py shots.json            # собрать
+python3 scripts/assemble.py shots.json --dry-run  # показать команду ffmpeg
+```
+```json
+{
+  "size": [1080, 1920], "fps": 30, "output": "reels_v1.mp4",
+  "music": "music.mp3", "music_volume": 0.5, "duck": true, "lut": "look.cube",
+  "shots": [
+    {"file": "take1.mp4", "in": 2.0, "out": 5.0},
+    {"file": "take2.mp4", "in": 0.5, "out": 4.5, "speed": 1.25},
+    {"file": "take3.mp4", "in": 3.0, "out": 5.0, "punch": 1.2},
+    {"file": "broll.mp4", "in": 0, "out": 2, "mute": true}
+  ],
+  "flashes": [3.0],
+  "captions": [
+    {"text": "MY NAME'S DAMIR", "start": 0.0, "end": 1.2, "size": 120, "y": 0.15},
+    {"text": "SO I LET AI DO IT", "start": 8.2, "end": 10.2, "color": "#D7FF3A"}
+  ]
+}
+```
+Пословные титры в ffmpeg: одна запись на каждую фразу-нарастание («MY SECRET» → «MY SECRET TO GROWING»).
+
+### Remotion: `templates/remotion-reels`
+Шаблон рекламного Reels на React: говорящие планы и вставки, punch-in, пословные титры с «пружиной», рукописный неоновый CTA, коллаж-стикеры в хуке и финале, вспышка, пэкшот с кольцом-логотипом, музыка глушится под говорящими планами. Всё задаётся в `reels.json` (поля: `shots[] {src, from, duration, kind a|b, punch, speed, muted}`, `captions[] {text, start, end, style caps|script, y, size}`, `flashes[]`, `music {src, volume, duck}`, `collage {hookEnd, outroStart}`, `accent`, `endCard {brand, line, seconds}`).
+```bash
+cd templates/remotion-reels && npm install
+# исходники и музыку в public/
+npm run studio   # предпросмотр
+npm run render   # out/reels.mp4
+# с системным Chrome: npx remotion render Reels out/reels.mp4 --props=./reels.json --browser-executable=/usr/bin/google-chrome
+```
+Когда что выбирать: ffmpeg — быстрая сборка и черновики без зависимостей; Remotion — анимированные титры, стикеры, пэкшот и повторяемые шаблоны под бренд.
+
+### Порядок работы с ними
+1. Список планов (этап 4) → `shots.json` / `reels.json`: каждая строка плана = один shot.
+2. Удары музыки (рецепт выше) → секунды склеек, `flashes` и `start` титров.
+3. Черновик в низком качестве (`"preset": "veryfast"` или `npm run still`), проверка стыков по стоп-кадрам.
+4. Финальный рендер, затем чек-лист «Перед финальным экспортом».
+
 ## Шаблоны
 
 ### Список планов (пример: сцена с сейфом, 30 с)

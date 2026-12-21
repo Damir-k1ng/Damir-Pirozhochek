@@ -19,6 +19,18 @@
 
 Плюс готовые шаблоны: список планов, лист непрерывности, бриф для промпта и разбор сцены по планам.
 
+## Готовые сборщики
+
+| Папка | Что это |
+|---|---|
+| [`scripts/assemble.py`](scripts/assemble.py) | Сборка ролика по `shots.json` одной командой ffmpeg: нарезка, скорость, punch-in, вспышки, пословные титры, музыка с ducking, LUT, −14 LUFS, стоп-кадры стыков |
+| [`templates/remotion-reels`](templates/remotion-reels) | Шаблон рекламного Reels на Remotion: анимированные титры, коллаж-стикеры, CTA, пэкшот |
+
+```bash
+python3 scripts/assemble.py scripts/shots.example.json
+cd templates/remotion-reels && npm install && npm run render
+```
+
 ## Установка
 
 **Claude (claude.ai / Claude Code):** скачайте папку `skills/ai-film-production` и загрузите её в разделе Skills, или положите в `~/.claude/skills/ai-film-production/SKILL.md`.
