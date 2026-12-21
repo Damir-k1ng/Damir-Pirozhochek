@@ -31,7 +31,8 @@ def esc(text):
 def build(cfg, base):
     W, H = cfg.get("size", [1080, 1920])
     fps = cfg.get("fps", 30)
-    font = cfg.get("font", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
+    repo_font = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts", "MontserratExtraBold.ttf")
+    font = cfg.get("font", repo_font if os.path.exists(repo_font) else "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
     shots = cfg["shots"]
     p = lambda f: f if os.path.isabs(f) else os.path.join(base, f)
 
