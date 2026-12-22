@@ -33,7 +33,7 @@ cd templates/remotion-reels && npm install && npm run render
 | [`assets/fonts`](assets/fonts) | 10 открытых шрифтов с кириллицей для титров (OFL), по умолчанию Montserrat ExtraBold |
 | [`scripts/make-cta.sh`](scripts/make-cta.sh) | Плашка «Подписаться» → «Вы подписаны» с вашим никнеймом, ширина под длину ника |
 | [`docs/greenscreen-cta.md`](docs/greenscreen-cta.md) | Как наложить анимированную плашку «Подписаться» на хромакее |
-| [`assets/luts`](assets/luts) | Цветовые фильтры `.cube`: reels-clean, teal-orange, warm-film |
+| [`assets/luts`](assets/luts) | Цветовые фильтры `.cube`: reels-clean, teal-orange, warm-film, и `scripts/adapt-lut.py` для смягчения чужих LUT под обычное видео |
 
 ## Каталог видео-скиллов
 
