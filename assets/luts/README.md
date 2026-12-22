@@ -16,9 +16,11 @@ ffmpeg -i in.mp4 -vf lut3d=assets/luts/reels-clean.cube out.mp4          # чи�
 
 ## Чужой LUT слишком жёсткий
 
-Многие LUT сделаны под Log-съёмку: на обычном видео кожа краснеет, а тени уходят в чёрное. `scripts/adapt-lut.py` смягчает такой LUT и сохраняет его характер:
+Многие LUT сделаны под Log-съёмку: на обычном видео кожа краснеет и темнеет, а тени уходят в чёрное. `scripts/adapt-lut.py` смягчает контраст, оставляет цветовой характер LUT на фоне и одежде, а кожу собирает заново по исходной яркости с тёплым естественным оттенком.
 
 ```bash
-python3 scripts/adapt-lut.py their.cube their-rec709.cube                     # тёплые LUT
-python3 scripts/adapt-lut.py their.cube their-rec709.cube --skin 1 --skin-width 55 --skin-shift 0.12 --chroma 0.8   # если кожа всё ещё красная
+python3 scripts/adapt-lut.py their.cube their-rec709.cube
+python3 scripts/adapt-lut.py their.cube their-rec709.cube --skin-hue 20 --skin-luma 1.1   # кожа желтее и светлее
 ```
+
+Проверка: крупные кадры лица из готового ролика через каждые 3 секунды, оттенок кожи 14–20°, яркость не ниже исходной. Маленькое превью красноту скрывает.
