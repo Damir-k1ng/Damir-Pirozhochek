@@ -6,7 +6,11 @@
   "scripts": {
     "studio": "remotion studio",
     "render": "remotion render Reels out/reels.mp4 --props=./reels.json",
-    "still": "remotion still Reels out/frame.png --frame=30 --props=./reels.json"
+    "still": "remotion still Reels out/frame.png --frame=30 --props=./reels.json",
+    "fonts": "mkdir -p public/fonts && cp ../../assets/fonts/*.ttf public/fonts/",
+    "cta": "remotion render FollowCta out/follow-cta.mov --props=./cta.json --codec=prores --prores-profile=4444 --pixel-format=yuva444p10le --image-format=png",
+    "cta:webm": "remotion render FollowCta out/follow-cta.webm --props=./cta.json --codec=vp9 --pixel-format=yuva420p --image-format=png",
+    "cta:still": "remotion still FollowCta out/follow-cta.png --frame=75 --props=./cta.json"
   },
   "dependencies": {
     "@remotion/cli": "4.0.551",

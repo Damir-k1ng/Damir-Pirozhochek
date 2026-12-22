@@ -224,6 +224,7 @@ ffmpeg -i edit.mp4 -vf "fps=4,scale=150:-1,tile=11x8" -frames:v 1 sheet.jpg
 - **ffmpeg-skill** (`npx ffmpeg-skill setup`, без ключей): `silence.py` убрать паузы, `fit.py --aspect 9:16 --fit crop`, `caption.py --transcribe --animate pop --karaoke`, `check.py --platform instagram`.
 - **Слова-паразиты:** video-use (нужен ключ ElevenLabs). **Моушн и плашки:** openmotion, hyperframes. **Промо продукта:** video-shotcraft, brag. **Ролик из промпта:** OpenMontage. **Стили:** lemo-opuscar.
 - **Шрифты и фильтры:** `assets/fonts` (Montserrat ExtraBold по умолчанию, в caption.py `--fonts-dir assets/fonts --font "Montserrat ExtraBold" --font-size 11`), `assets/luts` (`reels-clean.cube` для сцены и UGC).
+- **Плашка подписки:** `bash scripts/make-cta.sh <ник пользователя>` (Remotion `FollowCta`, прозрачный ProRes), ник спроси у пользователя.
 - Титры только по реальному транскрипту. Нет движка распознавания: попроси текст, не придумывай речь.
 
 ## Шаблоны

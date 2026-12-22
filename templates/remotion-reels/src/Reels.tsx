@@ -10,6 +10,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
+import {FollowCta, FollowCtaProps} from './FollowCta';
 
 // ---------- Типы входных данных (reels.json) ----------
 export type Shot = {
@@ -38,6 +39,7 @@ export type ReelsProps = {
   collage: {hookEnd: number; outroStart: number}; // где показывать стикеры
   accent: string; // цвет неона
   endCard: {brand: string; line: string; seconds: number};
+  followCta?: FollowCtaProps & {start: number; y?: number}; // плашка подписки: секунда и высота центра 0..1
 };
 
 export const reelsSchemaDefaults: ReelsProps = {
@@ -214,6 +216,14 @@ export const Reels: React.FC<ReelsProps> = (p) => {
       <Sequence from={f(showEnd)}>
         <EndCard brand={p.endCard.brand} line={p.endCard.line} accent={p.accent} />
       </Sequence>
+
+      {p.followCta && (
+        <Sequence from={f(p.followCta.start)} durationInFrames={f(p.followCta.seconds ?? 5)}>
+          <AbsoluteFill style={{top: `${(p.followCta.y ?? 0.16) * 100 - 12.5}%`, height: '25%'}}>
+            <FollowCta {...p.followCta} />
+          </AbsoluteFill>
+        </Sequence>
+      )}
 
       {p.music && (
         <Audio
