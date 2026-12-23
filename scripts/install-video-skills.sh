@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Damir-Pirozhochek
+# SPDX-License-Identifier: MIT
 # Клонирует 10 видео-скиллов из docs/video-skills.md в vendor/ (не коммитится).
 set -euo pipefail
 cd "$(dirname "$0")/.."

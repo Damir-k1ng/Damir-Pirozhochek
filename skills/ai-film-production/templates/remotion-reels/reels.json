@@ -7,14 +7,14 @@
     {"src": "broll2.mp4", "from": 0, "duration": 1.8, "kind": "b"}
   ],
   "captions": [
-    {"text": "MY NAME'S DAMIR", "start": 0, "end": 2.4, "y": 0.12, "size": 120},
-    {"text": "MY SECRET TO GROWING", "start": 3.7, "end": 5.7},
-    {"text": "SO I LET AI DO IT", "start": 5.7, "end": 7.2},
-    {"text": "Try it for free!", "start": 7.2, "end": 9.0, "style": "script", "y": 0.75}
+    {"text": "МОЙ ПЕРВЫЙ REELS", "start": 0, "end": 2.4, "y": 0.12, "size": 120},
+    {"text": "ТИТРЫ ПО СЛОВАМ", "start": 3.7, "end": 5.7},
+    {"text": "КРУПНЕЕ НА ГЛАВНОМ", "start": 5.7, "end": 7.2},
+    {"text": "Попробуй бесплатно!", "start": 7.2, "end": 9.0, "style": "script", "y": 0.75}
   ],
   "flashes": [2.5],
   "music": {"src": "music.mp3", "volume": 0.6, "duck": true},
   "collage": {"hookEnd": 2.5, "outroStart": 7.2},
   "accent": "#D7FF3A",
-  "endCard": {"brand": "pirozhochek", "line": "Download now for free", "seconds": 2.5}
+  "endCard": {"brand": "ваш бренд", "line": "Ссылка в описании", "seconds": 2.5}
 }

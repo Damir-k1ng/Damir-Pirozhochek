@@ -1,0 +1,10 @@
+{
+  "name": "ai-film-production",
+  "version": "1.0.0",
+  "description": "Создание и монтаж реалистичных ИИ-видео и рекламных Reels: методика, сборщик на ffmpeg, шаблон Remotion, шрифты с кириллицей и цветовые фильтры.",
+  "author": {"name": "Damir Kabdulla", "url": "https://github.com/Damir-k1ng"},
+  "homepage": "https://github.com/Damir-k1ng/Damir-Pirozhochek",
+  "repository": "https://github.com/Damir-k1ng/Damir-Pirozhochek",
+  "license": "MIT",
+  "keywords": ["video", "reels", "montage", "ffmpeg", "remotion", "russian"]
+}

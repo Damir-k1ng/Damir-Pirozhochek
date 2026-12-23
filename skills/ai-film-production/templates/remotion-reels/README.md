@@ -5,7 +5,8 @@
 ## Запуск
 ```bash
 npm install
-# положите исходники и музыку в public/ (aroll.mp4, broll1.mp4, broll2.mp4, music.mp3)
+npm run demo              # учебные клипы и музыка в public/, чтобы попробовать сразу
+# или положите в public/ свои aroll.mp4, broll1.mp4, broll2.mp4, music.mp3
 npm run studio            # предпросмотр в браузере
 npm run render            # out/reels.mp4 по reels.json
 npm run still             # один кадр для проверки
@@ -23,7 +24,11 @@ npm run still             # один кадр для проверки
 | `accent` | цвет неона |
 | `endCard` | `brand`, `line`, `seconds` |
 
-Длительность композиции считается сама: сумма планов + пэкшот.
+Длительность композиции считается сама: сумма планов + пэкшот. Шрифты берутся из `assets/fonts`: Montserrat ExtraBold для титров, Pacifico для рукописных.
+
+Команда `npm run render` записывает в свойства файла (поле comment), что ролик собран этим скиллом. Чтобы убрать, удалите `--metadata=...` из `package.json`.
+
+**Лицензия Remotion.** Наш шаблон под MIT, но сам Remotion бесплатен для частных лиц, некоммерческих организаций и компаний до 3 сотрудников. Остальным нужна [лицензия Remotion](https://www.remotion.dev/docs/license/pricing).
 
 ## Плашка «Подписаться» со своим никнеймом
 
@@ -32,7 +37,7 @@ npm run still             # один кадр для проверки
 **Введите свой никнейм** одним из способов:
 
 ```bash
-bash scripts/make-cta.sh ваш.никнейм            # из корня репозитория, спросит ник, если не указан
+bash scripts/make-cta.sh ваш.никнейм            # из папки скилла, спросит ник, если не указан
 ```
 
 или в `cta.json` замените `your.nickname` на свой и запустите `npm run fonts && npm run cta`.

@@ -7,7 +7,7 @@
 | 1 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Монтаж из исходников: HTML-композиции, титры, графика, рендер в MP4 | Apache-2.0 | `npx skills add heygen-com/hyperframes` |
 | 2 | [OpenMontageInc/OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | Видео из текстового промпта: сценарий, планы, сборка | AGPL-3.0, только ссылка | `git clone` |
 | 3 | [browser-use/video-use](https://github.com/browser-use/video-use) | Вырезает слова-паразиты и паузы по транскрипту | MIT, нужен ключ ElevenLabs | `git clone` + `uv sync` |
-| 4 | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | 99 киностилей для генерации и грейда | не указана, только ссылка | `git clone` |
+| 4 | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | 99 киностилей для генерации и грейда | код MIT, тексты CC BY-NC 4.0 (только некоммерческое использование) | `git clone` |
 | 5 | [Vincentwei1021/video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | Промо-ролики продукта на Remotion | Apache-2.0 | `git clone` |
 | 6 | [latent-spaces/brag](https://github.com/latent-spaces/brag) | Лонч-видео продукта | MIT | `git clone` |
 | 7 | [zhouxiaoka/autoclip](https://github.com/zhouxiaoka/autoclip) | Нарезка длинного видео на клипы 9:16, трекинг спикера, субтитры | MIT | `npx skills add zhouxiaoka/autoclip` |
@@ -24,10 +24,10 @@
 | Убрать паузы и «эээ» | ffmpeg-skill `silence.py`; по словам: video-use |
 | Субтитры по словам | ffmpeg-skill `caption.py --transcribe --animate pop --karaoke` |
 | Плашки, счётчики, моушн | openmotion или hyperframes |
-| Финальная сборка по сценарию | наш `scripts/assemble.py` или `templates/remotion-reels` |
+| Финальная сборка по сценарию | наш `assemble.py` или `remotion-reels` из `skills/ai-film-production` |
 | Промо или лонч продукта | video-shotcraft, brag |
 | Ролик целиком из промпта | OpenMontage + генерации по SKILL.md |
 | Стиль и цвет | lemo-opuscar как библиотека референсов, LUT через assemble.py |
 | Проверка под Instagram/TikTok | ffmpeg-skill `check.py --platform` |
 
-Звёзды и лицензии проверены 21.12.2026. Права на каждый проект принадлежат его авторам.
+Лицензии проверены 23.12.2026. Права на каждый проект принадлежат его авторам.

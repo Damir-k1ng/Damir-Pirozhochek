@@ -1,0 +1,46 @@
+name: Проверка
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install numpy pyyaml
+      - run: python3 -m unittest discover -s tests -v
+      - run: bash -n scripts/*.sh skills/ai-film-production/scripts/*.sh
+  template:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: skills/ai-film-production/templates/remotion-reels
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm install --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - run: npm run demo && npm run still
+  release:
+    # Новая версия в plugin.json после проверок становится релизом. По скачиваниям его архивов работает счётчик в README.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, template]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          tag="v$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "$tag уже выпущен"; exit 0; fi
+          bash scripts/build-release.sh
+          gh release create "$tag" dist/*.zip --target "$GITHUB_SHA" --title "$tag" --generate-notes
