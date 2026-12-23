@@ -6,7 +6,7 @@
   "scripts": {
     "demo": "python3 ../../scripts/demo_media.py public",
     "studio": "remotion studio",
-    "render": "remotion render Reels out/reels.mp4 --props=./reels.json --metadata=comment=\"Made with ai-film-production by Damir Kabdulla · https://github.com/Damir-k1ng/Pirozhochek\"",
+    "render": "remotion render Reels out/reels.mp4 --props=./reels.json --metadata=comment=\"Made with Pirozhochek by Damir Kabdulla · https://github.com/Damir-k1ng/Pirozhochek\"",
     "still": "remotion still Reels out/frame.png --frame=30 --props=./reels.json",
     "fonts": "mkdir -p public/fonts && cp ../../assets/fonts/*.ttf public/fonts/",
     "cta": "remotion render FollowCta out/follow-cta.mov --props=./cta.json --codec=prores --prores-profile=4444 --pixel-format=yuva444p10le --image-format=png",

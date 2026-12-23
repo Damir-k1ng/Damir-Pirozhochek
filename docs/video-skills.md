@@ -2,6 +2,8 @@
 
 Десять открытых проектов, которые дополняют `ai-film-production`. Мы не копируем их код в репозиторий: у каждого своя лицензия, а OpenMontage распространяется под AGPL-3.0. Здесь ссылки, назначение и маршрутизация. Поставить их локально можно одной командой: `bash scripts/install-video-skills.sh` (клонирует в `vendor/`, папка не коммитится).
 
+Девять инструментов, которые ставятся прямо из программы (`pirozhochek tools install имя`), перечислены в [README](../README.md#внешние-инструменты).
+
 | # | Проект | Что делает | Лицензия | Установка |
 |---|---|---|---|---|
 | 1 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Монтаж из исходников: HTML-композиции, титры, графика, рендер в MP4 | Apache-2.0 | `npx skills add heygen-com/hyperframes` |
@@ -21,8 +23,8 @@
 |---|---|
 | Разобрать образец по кадрам | rea-video, затем раздел «Формат: рекламный Reels» в SKILL.md |
 | Выступление или подкаст в Reels | autoclip (выбор фрагментов, 9:16 со спикером), затем ffmpeg-skill |
-| Убрать паузы и «эээ» | ffmpeg-skill `silence.py`; по словам: video-use |
-| Субтитры по словам | ffmpeg-skill `caption.py --transcribe --animate pop --karaoke` |
+| Убрать паузы, поставить титры, собрать 9:16 | наш `pirozhochek reel` |
+| Убрать «эээ» по словам | video-use |
 | Плашки, счётчики, моушн | openmotion или hyperframes |
 | Финальная сборка по сценарию | наш `assemble.py` или `remotion-reels` из `skills/ai-film-production` |
 | Промо или лонч продукта | video-shotcraft, brag |
