@@ -14,6 +14,18 @@
 - Проверяет готовый файл перед публикацией.
 - Работает на вашем компьютере, без ключей и подписок. Видео никуда не отправляется.
 
+## In English
+
+**Pirozhochek is an open-source AI video editor for Claude Code and Codex.** Put raw footage in a folder, tell the agent what you want in plain language, and get a finished Reel, Short or TikTok: silence removed, word-by-word subtitles, 9:16 framing, title, music and loudness set. It runs on your computer and needs no API keys. It also includes an MCP server and `ai-film-production`, a skill for making realistic AI films.
+
+You need Python 3.9+ and [ffmpeg](https://ffmpeg.org/download.html). In Claude Code:
+
+```
+/plugin install pirozhochek --marketplace Damir-k1ng/Pirozhochek
+```
+
+In Codex: `codex plugin marketplace add Damir-k1ng/Pirozhochek`, then `codex plugin add pirozhochek@pirozhochek`. Program messages and the skills are in Russian; for speech in another language, name it in your request.
+
 ## Как начать
 
 **1. Установите [Claude Code](https://code.claude.com/docs/en/setup) или [Codex](https://developers.openai.com/codex), [ffmpeg](https://ffmpeg.org/download.html) и Python 3.9+.**

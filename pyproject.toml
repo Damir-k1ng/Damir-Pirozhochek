@@ -5,7 +5,8 @@ build-backend = "hatchling.build"
 [project]
 name = "pirozhochek"
 dynamic = ["version"]
-description = "Сырое видео → готовый Reels: программа и MCP-сервер для Claude Code и Codex"
+description = "AI video editor and MCP server for Claude Code and Codex: raw footage to Reels, Shorts and TikTok"
+keywords = ["ai video", "ai video editor", "video editing", "video editor", "ai film production", "reels", "shorts", "tiktok", "subtitles", "captions", "silence removal", "ffmpeg", "remotion", "whisper", "mcp", "mcp server", "claude code", "codex", "agent skills", "russian", "видеомонтаж", "монтаж", "субтитры"]
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
