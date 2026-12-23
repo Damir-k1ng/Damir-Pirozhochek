@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Damir-Pirozhochek
+# Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Pirozhochek
 # SPDX-License-Identifier: MIT
 # Собирает два архива релиза в dist/: плагин для Claude Code и скилл для claude.ai.
 # В архивы попадают только файлы из git (последний коммит), без node_modules и роликов.

@@ -1,5 +1,5 @@
 {
-  "name": "damir-pirozhochek",
+  "name": "pirozhochek",
   "description": "Скиллы Damir Kabdulla для создания и монтажа видео",
   "owner": {"name": "Damir Kabdulla", "url": "https://github.com/Damir-k1ng"},
   "plugins": [
@@ -8,7 +8,7 @@
       "description": "Создание и монтаж реалистичных ИИ-видео и рекламных Reels",
       "source": {
         "source": "archive",
-        "url": "https://github.com/Damir-k1ng/Damir-Pirozhochek/releases/latest/download/ai-film-production-plugin.zip"
+        "url": "https://github.com/Damir-k1ng/Pirozhochek/releases/latest/download/ai-film-production-plugin.zip"
       }
     }
   ]

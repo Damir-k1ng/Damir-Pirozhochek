@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Damir-Pirozhochek
+# Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Pirozhochek
 # SPDX-License-Identifier: MIT
 """Сборка вертикального ролика по списку планов (shots.json) одной командой ffmpeg.
 
@@ -30,7 +30,7 @@ import sys
 
 __author__ = "Damir Kabdulla"
 __license__ = "MIT"
-REPO_URL = "https://github.com/Damir-k1ng/Damir-Pirozhochek"
+REPO_URL = "https://github.com/Damir-k1ng/Pirozhochek"
 CREDIT = f"Made with ai-film-production by {__author__} · {REPO_URL}"
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHAR_W = 0.75  # примерная ширина заглавной буквы в долях кегля

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Damir-Pirozhochek
+# Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Pirozhochek
 # SPDX-License-Identifier: MIT
 """Учебные исходники (цветные клипы и музыка), чтобы попробовать сборщики без своих файлов.
 

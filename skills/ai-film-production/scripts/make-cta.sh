@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Damir-Pirozhochek
+# Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Pirozhochek
 # SPDX-License-Identifier: MIT
 # Плашка «Подписаться» -> «Вы подписаны» с вашим никнеймом, прозрачный фон (ProRes 4444).
 # Использование: bash scripts/make-cta.sh ваш.никнейм [подпись] [секунды]

@@ -1,7 +1,7 @@
-# Damir & Pirozhochek 🥟🎬
+# Pirozhochek 🥟🎬
 
-[![Установок](https://img.shields.io/github/downloads/Damir-k1ng/Damir-Pirozhochek/total?label=%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BE%D0%BA&color=D53A9D)](#счётчик-установок)
-[![Проверка](https://github.com/Damir-k1ng/Damir-Pirozhochek/actions/workflows/ci.yml/badge.svg)](https://github.com/Damir-k1ng/Damir-Pirozhochek/actions/workflows/ci.yml)
+[![Установок](https://img.shields.io/github/downloads/Damir-k1ng/Pirozhochek/total?label=%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BE%D0%BA&color=D53A9D)](#счётчик-установок)
+[![Проверка](https://github.com/Damir-k1ng/Pirozhochek/actions/workflows/ci.yml/badge.svg)](https://github.com/Damir-k1ng/Pirozhochek/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **Open-source скилл для Claude: как создавать и монтировать реалистичные фильмы и Reels с помощью нейросетей.** Автор: Damir Kabdulla.
@@ -15,10 +15,10 @@
 **Claude Code**, одной командой в сессии:
 
 ```
-/plugin install ai-film-production --marketplace Damir-k1ng/Damir-Pirozhochek
+/plugin install ai-film-production --marketplace Damir-k1ng/Pirozhochek
 ```
 
-**claude.ai:** скачайте [ai-film-production-skill.zip](https://github.com/Damir-k1ng/Damir-Pirozhochek/releases/latest/download/ai-film-production-skill.zip) и загрузите его в разделе Skills.
+**claude.ai:** скачайте [ai-film-production-skill.zip](https://github.com/Damir-k1ng/Pirozhochek/releases/latest/download/ai-film-production-skill.zip) и загрузите его в разделе Skills.
 
 Вместе со скиллом ставятся скрипты, шаблон, шрифты и фильтры. Для монтажа нужны Python 3 и [ffmpeg](https://ffmpeg.org/download.html), для анимированного шаблона ещё Node.js, для `adapt-lut.py` нужен numpy.
 
@@ -27,7 +27,7 @@
 ## Попробовать за минуту
 
 ```bash
-git clone https://github.com/Damir-k1ng/Damir-Pirozhochek && cd Damir-Pirozhochek
+git clone https://github.com/Damir-k1ng/Pirozhochek && cd Pirozhochek
 python3 skills/ai-film-production/scripts/assemble.py --demo
 ```
 
@@ -82,7 +82,7 @@ npm install && npm run demo && npm run render
 
 ## Автор и подпись в роликах
 
-**Damir Kabdulla** и Pirozhochek.
+**Damir Kabdulla.**
 
 Сборщики записывают в свойства готового файла (поле comment) строку «Made with ai-film-production by Damir Kabdulla». На картинке её нет, личных данных в ней тоже нет. Отключить: `"credit": false` в `shots.json` или убрать `--metadata=...` в `package.json` шаблона.
 
