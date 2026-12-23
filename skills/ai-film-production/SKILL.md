@@ -4,7 +4,7 @@ description: "Ведёт создание и монтаж реалистичны
 license: MIT
 metadata:
   author: Damir Kabdulla
-  repository: https://github.com/Damir-k1ng/Damir-Pirozhochek
+  repository: https://github.com/Damir-k1ng/Pirozhochek
 ---
 
 # ИИ-фильм: от идеи до финального монтажа
@@ -218,7 +218,7 @@ ffmpeg -i edit.mp4 -vf "fps=4,scale=150:-1,tile=11x8" -frames:v 1 sheet.jpg
 
 ## Готовые сборщики
 
-Все пути `scripts/`, `templates/`, `assets/` ниже отсчитываются от папки этого скилла. Описание полей лежит в README папок. Если рядом с SKILL.md этих папок нет, скилл поставлен не целиком: возьми их из https://github.com/Damir-k1ng/Damir-Pirozhochek (`skills/ai-film-production`). Исходники и `shots.json` держи в папке проекта пользователя, шаблон Remotion перед правкой скопируй туда же вместе с `assets/fonts` в `public/fonts`.
+Все пути `scripts/`, `templates/`, `assets/` ниже отсчитываются от папки этого скилла. Описание полей лежит в README папок. Если рядом с SKILL.md этих папок нет, скилл поставлен не целиком: возьми их из https://github.com/Damir-k1ng/Pirozhochek (`skills/ai-film-production`). Исходники и `shots.json` держи в папке проекта пользователя, шаблон Remotion перед правкой скопируй туда же вместе с `assets/fonts` в `public/fonts`.
 
 - **ffmpeg, `scripts/assemble.py`:** ролик по `shots.json` одной командой: нарезка (`file`, `in`, `out`), `speed`, `punch`, `mute`, белые вспышки `flashes`, титры `captions` (`text`, `start`, `end`, `size`, `y`, `color`, кегль подбирается сам), `music` с ducking, `lut`, −14 LUFS, стоп-кадры до и после каждого стыка. Пример: `scripts/shots.example.json`. Запуск: `python3 scripts/assemble.py shots.json` (`--dry-run` покажет команду, `--demo` соберёт пример без своих файлов). Клипы без звука получают тишину сами, длинный титр переносится на вторую строку. В свойства файла пишется «Made with ai-film-production by Damir Kabdulla»; если пользователь не хочет, поставь `"credit": false`.
 - **Remotion, `templates/remotion-reels`:** шаблон рекламного Reels: пословные титры с анимацией, рукописный неоновый CTA, коллаж-стикеры в хуке и финале, вспышка, пэкшот с кольцом-логотипом, музыка глушится под говорящими планами. Всё в `reels.json` (`shots[] {src, from, duration, kind a|b, punch, speed}`, `captions[] {text, start, end, style caps|script, y, size}`, `flashes`, `music`, `collage`, `accent`, `endCard`). Запуск: `npm install`, файлы в `public/`, `npm run studio` или `npm run render` (с системным Chrome добавь `--browser-executable=/usr/bin/google-chrome`).
@@ -227,7 +227,7 @@ ffmpeg -i edit.mp4 -vf "fps=4,scale=150:-1,tile=11x8" -frames:v 1 sheet.jpg
 
 ## Внешние видео-скиллы
 
-Каталог с лицензиями: https://github.com/Damir-k1ng/Damir-Pirozhochek/blob/main/docs/video-skills.md. Каждый проект ставится отдельно, проверь его лицензию перед коммерческой работой.
+Каталог с лицензиями: https://github.com/Damir-k1ng/Pirozhochek/blob/main/docs/video-skills.md. Каждый проект ставится отдельно, проверь его лицензию перед коммерческой работой.
 - **Разбор образца:** rea-video. **Выступление в Reels:** autoclip (фрагменты, 9:16 по спикеру), затем ffmpeg-skill.
 - **ffmpeg-skill** (`npx ffmpeg-skill setup`, без ключей): `silence.py` убрать паузы, `fit.py --aspect 9:16 --fit crop`, `caption.py --transcribe --animate pop --karaoke`, `check.py --platform instagram`.
 - **Слова-паразиты:** video-use (нужен ключ ElevenLabs). **Моушн и плашки:** openmotion, hyperframes. **Промо продукта:** video-shotcraft, brag. **Ролик из промпта:** OpenMontage. **Стили:** lemo-opuscar.
