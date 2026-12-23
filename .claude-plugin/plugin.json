@@ -1,10 +1,31 @@
 {
-  "name": "ai-film-production",
-  "version": "1.0.1",
-  "description": "Создание и монтаж реалистичных ИИ-видео и рекламных Reels: методика, сборщик на ffmpeg, шаблон Remotion, шрифты с кириллицей и цветовые фильтры.",
-  "author": {"name": "Damir Kabdulla", "url": "https://github.com/Damir-k1ng"},
+  "name": "pirozhochek",
+  "version": "2.0.0",
+  "description": "Монтажная программа для Claude Code и Codex: сырое видео → готовый Reels с титрами, плюс методика съёмки ИИ-видео, шрифты, фильтры и шаблон Remotion.",
+  "author": {
+    "name": "Damir Kabdulla",
+    "url": "https://github.com/Damir-k1ng"
+  },
   "homepage": "https://github.com/Damir-k1ng/Pirozhochek",
   "repository": "https://github.com/Damir-k1ng/Pirozhochek",
   "license": "MIT",
-  "keywords": ["video", "reels", "montage", "ffmpeg", "remotion", "russian"]
+  "keywords": [
+    "video",
+    "reels",
+    "montage",
+    "ffmpeg",
+    "mcp",
+    "subtitles",
+    "remotion",
+    "russian"
+  ],
+  "mcpServers": {
+    "pirozhochek": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/pirozhochek/__main__.py",
+        "mcp"
+      ]
+    }
+  }
 }

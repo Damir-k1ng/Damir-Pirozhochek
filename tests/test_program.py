@@ -1,0 +1,202 @@
+"""Проверки программы pirozhochek: монтаж, титры, MCP-сервер. Запуск: python3 -m unittest discover -s tests"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from pirozhochek import __version__, captions, check, cli, mcp, media, plan, render, speech, tools  # noqa: E402
+
+ENTRY = os.path.join(ROOT, "pirozhochek", "__main__.py")
+X264 = ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p"]
+
+
+def ff(*args):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args], check=True)
+
+
+def read(args, dtype):
+    return np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", *args, "-"], capture_output=True, check=True).stdout, dtype)
+
+
+def quiet(*_):
+    pass
+
+
+class Montage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.d = os.path.join(cls.tmp.name, "съёмка it's [1], a")  # такие папки бывают у людей
+        os.makedirs(cls.d)
+        # яркость кадра и громкость звука растут вместе: по ним видно, что звук и картинка взяты из одного места
+        cls.talk = os.path.join(cls.d, "видео 1.mp4")
+        ff("-f", "lavfi", "-i", "color=black:s=180x320:r=30:d=6,geq=lum='16+30*T':cb=128:cr=128",
+           "-f", "lavfi", "-i", "aevalsrc='if(between(t,2,3.5),0,0.5*sin(2*PI*(200+100*floor(t))*t))':s=48000:d=6",
+           *X264, "-c:a", "pcm_s16le", "-f", "mov", cls.talk)
+        cls.mute = os.path.join(cls.d, "mute.mp4")
+        ff("-f", "lavfi", "-i", "color=gray:s=320x180:r=25:d=2", *X264, cls.mute)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def make(self, files=None, words=None, **kw):
+        with mock.patch.object(speech, "transcribe", return_value=[dict(w) for w in words or []]):
+            out = os.path.join(self.tmp.name, self.id().split(".")[-1])
+            return plan.make(files or [self.talk], out, log=quiet, captions=bool(words), **kw)
+
+    def render(self, p, **kw):
+        p.update(size=[180, 320], **kw)
+        return render.render(plan.check(p), draft=True, log=quiet)
+
+    def test_pause_is_cut_and_sound_matches_picture(self):
+        _, p = self.make()
+        self.assertEqual(len(p["clips"][0]["keep"]), 2)
+        (_, a), (b, _) = p["clips"][0]["keep"]
+        self.assertAlmostEqual(a, 2.18, delta=0.06)
+        self.assertAlmostEqual(b, 3.38, delta=0.06)
+        out = self.render(p, punch=1.0)
+        info = media.probe(out)
+        self.assertAlmostEqual(info["duration"], 4.8, delta=0.1)
+        gray = read(["-i", out, "-vf", "scale=8:8", "-f", "rawvideo", "-pix_fmt", "gray"], np.uint8).reshape(-1, 64).mean(1)
+        sound = read(["-i", out, "-ac", "1", "-ar", "8000", "-f", "f32le"], np.float32)
+        for t in (0.5, 1.5, 3.0, 4.2):
+            src = t if t < a else t + b - a
+            self.assertAlmostEqual((gray[int(t * 30)] * 219 / 255) / 30, src, delta=0.08)
+            part = sound[int(t * 8000):int(t * 8000) + 800]
+            hz = np.abs(np.fft.rfft(part)).argmax() * 10
+            self.assertAlmostEqual(hz, 200 + 100 * int(src), delta=10)
+
+    def test_captions_title_and_exact_length(self):
+        words = [{"t": "Привет,", "a": 0.2, "b": 0.8}, {"t": "{мир}", "a": 0.9, "b": 1.5}, {"t": "лишнее", "a": 2.5, "b": 3.0}]
+        path, p = self.make(words=words, cut="2.2-3.4", title="Заголовок: 50% it's", cta="Подпишись @ник", replace={"привет": "Салем"})
+        self.assertTrue(os.path.exists(path))
+        out = self.render(p)
+        frame = read(["-ss", "0.5", "-i", out, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray"], np.uint8).reshape(320, 180)
+        self.assertGreater(frame[200:260].max(), 200)
+        self.assertGreater(frame[40:90].max(), 230)
+        with open(os.path.splitext(out)[0] + ".srt", encoding="utf-8") as f:
+            srt = f.read()
+        self.assertIn("Салем,", srt)
+        self.assertNotIn("лишнее", srt)
+        self.assertIn("Damir Kabdulla", media.probe(out)["comment"])
+        self.assertEqual(media.probe(self.render(p, credit=False))["comment"], "")
+
+    def test_several_clips_music_lut_and_clip_without_sound(self):
+        music = os.path.join(self.d, "music.wav")
+        ff("-f", "lavfi", "-i", "sine=d=1", music)
+        _, p = self.make([self.d], music=music, lut="reels-clean")
+        self.assertEqual([os.path.basename(c["file"]) for c in p["clips"]], ["mute.mp4", "видео 1.mp4"])
+        info = media.probe(self.render(p))
+        self.assertAlmostEqual(info["duration"], sum(b - a for c in p["clips"] for a, b in c["keep"]), delta=0.12)
+        self.assertTrue(info["audio"])
+
+    def test_silent_video_and_blur(self):
+        _, p = self.make([self.mute], fit="blur", zoom=1.4)
+        self.assertEqual(media.probe(self.render(p))["video"]["height"], 320)
+
+    def test_finished_files_are_not_overwritten(self):
+        _, first = self.make([self.mute])
+        self.render(first)
+        path, second = self.make([self.mute])
+        self.assertNotEqual(first["output"], second["output"])
+        self.assertTrue(path.endswith("-2.json") or "-2" in path)
+
+    def test_check_finds_problems(self):
+        r = check.check(self.mute)
+        self.assertFalse(r["ok"])
+        self.assertIn("1080x1920", " ".join(r["problems"]))
+
+    def test_edl(self):
+        _, p = self.make()
+        path = render.edl(p, os.path.join(self.tmp.name, "x.edl"))
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("001  AX       AA/V  C        00:00:00:00 00:00:02:", text)
+        self.assertIn("* FROM CLIP NAME: видео 1.mp4", text)
+
+    def test_clear_errors(self):
+        for kw, words in (({"cut": "0-99"}, "ничего не осталось"), ({"cut": "abc"}, "не понял"), ({"lut": "нет"}, "Встроенные")):
+            with self.subTest(words), self.assertRaisesRegex(media.UserError, words):
+                self.make(**kw)
+        _, p = self.make()
+        p["clips"][0]["keep"] = [[3, 4], [0, 1]]
+        with self.assertRaisesRegex(media.UserError, "по порядку"):
+            self.render(p)
+        r = subprocess.run([sys.executable, ENTRY, "probe", "нет.mp4"], capture_output=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn(b"Traceback", r.stderr)
+
+
+class Parts(unittest.TestCase):
+    def test_ranges(self):
+        self.assertEqual(plan.parse_ranges("0-3.5, 1:05-1:10"), [[0, 3.5], [65, 70]])
+        self.assertEqual(plan.subtract([[0, 10]], [[2, 3], [9, 12]]), [[0, 2], [3, 9]])
+
+    def test_phantom_phrases_are_removed(self):
+        words = [{"t": "Привет", "a": 0, "b": 1, "s": 0}, {"t": "Продолжение", "a": 5, "b": 6, "s": 1}, {"t": "следует...", "a": 6, "b": 7, "s": 1}]
+        self.assertEqual([w["t"] for w in speech.clean(words)], ["Привет"])
+
+    def test_long_word_fits(self):
+        rows, size = captions.wrap("ДОСТОПРИМЕЧАТЕЛЬНОСТЬ", 100, 864, 2)
+        self.assertEqual(len(rows), 1)
+        self.assertLess(size, 100)
+
+    def test_install_commands(self):
+        for name in tools.TOOLS:
+            with self.subTest(name):
+                text = json.dumps(tools.commands(name, ["claude", "codex"]))
+                self.assertTrue(tools.TOOLS[name]["repo"] in text or tools.TOOLS[name]["kind"] == "python")
+
+    def test_versions_match(self):
+        for path in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+            with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["version"], __version__)
+
+    def test_help_works(self):
+        with self.assertRaises(SystemExit) as e, mock.patch("sys.stdout"):
+            cli.main(["reel", "--help"])
+        self.assertEqual(e.exception.code, 0)
+
+
+class Server(unittest.TestCase):
+    """Настоящий обмен с сервером через stdin и stdout, как это делают Claude Code и Codex."""
+
+    def talk(self, *messages):
+        data = "".join(json.dumps(m) + "\n" for m in messages)
+        r = subprocess.run([sys.executable, ENTRY, "mcp"], input=data.encode(), capture_output=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return {m.get("id"): m for m in map(json.loads, r.stdout.splitlines())}
+
+    def test_handshake_tools_and_picture(self):
+        with tempfile.TemporaryDirectory() as d:
+            video = os.path.join(d, "a.mp4")
+            ff("-f", "lavfi", "-i", "testsrc=s=180x320:d=2", *X264, video)
+
+            def tool(i, name, **a):
+                return {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {"name": name, "arguments": a}}
+            r = self.talk({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+                          {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                          {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+                          tool(3, "probe", file=video), tool(4, "frames", file=video, count=4),
+                          tool(5, "probe", file="нет"), tool(6, "probe", wrong=1), tool(7, "nope"),
+                          tool(8, "plan_reel", files=[video], captions=False), {"jsonrpc": "2.0", "id": 9, "method": "x"})
+        self.assertEqual(r[1]["result"]["protocolVersion"], "2025-06-18")
+        self.assertEqual({t["name"] for t in r[2]["result"]["tools"]}, set(mcp.TOOLS))
+        self.assertEqual(json.loads(r[3]["result"]["content"][0]["text"])["video"]["width"], 180)
+        self.assertEqual(r[4]["result"]["content"][0]["type"], "image")
+        self.assertTrue(r[5]["result"]["isError"] and r[6]["result"]["isError"])
+        self.assertEqual(r[7]["error"]["code"], -32602)
+        self.assertEqual(json.loads(r[8]["result"]["content"][0]["text"])["status"], "done")
+        self.assertEqual(r[9]["error"]["code"], -32601)
+
+
+if __name__ == "__main__":
+    unittest.main()

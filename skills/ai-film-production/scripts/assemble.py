@@ -31,7 +31,7 @@ import sys
 __author__ = "Damir Kabdulla"
 __license__ = "MIT"
 REPO_URL = "https://github.com/Damir-k1ng/Pirozhochek"
-CREDIT = f"Made with ai-film-production by {__author__} · {REPO_URL}"
+CREDIT = f"Made with Pirozhochek by {__author__} · {REPO_URL}"
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHAR_W = 0.75  # примерная ширина заглавной буквы в долях кегля
 MAX_LINES = 2

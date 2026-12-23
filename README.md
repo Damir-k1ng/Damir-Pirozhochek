@@ -4,41 +4,90 @@
 [![Проверка](https://github.com/Damir-k1ng/Pirozhochek/actions/workflows/ci.yml/badge.svg)](https://github.com/Damir-k1ng/Pirozhochek/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Open-source скилл для Claude: как создавать и монтировать реалистичные фильмы и Reels с помощью нейросетей.** Автор: Damir Kabdulla.
-
-Скилл `ai-film-production` превращает Claude в ассистента-режиссёра и монтажёра. Он ведёт проект по семи этапам: от идеи сцены до финального экспорта, и следит, чтобы герои, локации и свет не «плыли» между дублями.
+**Монтажная программа для Claude Code и Codex: положили видео в папку, написали обычным языком, что собрать, получили готовый Reels.** Автор: Damir Kabdulla.
 
 ![Кадры учебного ролика из шаблона: заголовок, рукописный призыв, финальный экран](docs/demo.jpg)
 
-## Установка
+- Вырезает паузы и лишние дубли, звук и картинка не расходятся.
+- Ставит титры по словам с подсветкой, понимает русский и другие языки.
+- Делает кадр 9:16, добавляет заголовок, призыв, музыку и цвет, выравнивает громкость до −14 LUFS.
+- Проверяет готовый файл перед публикацией.
+- Работает на вашем компьютере, без ключей и подписок. Видео никуда не отправляется.
 
-**Claude Code**, одной командой в сессии:
+## Как начать
+
+**1. Установите [Claude Code](https://code.claude.com/docs/en/setup) или [Codex](https://developers.openai.com/codex), [ffmpeg](https://ffmpeg.org/download.html) и Python 3.9+.**
+
+**2. Поставьте Pirozhochek.** В Claude Code:
 
 ```
-/plugin install ai-film-production --marketplace Damir-k1ng/Pirozhochek
+/plugin install pirozhochek --marketplace Damir-k1ng/Pirozhochek
 ```
 
-**claude.ai:** скачайте [ai-film-production-skill.zip](https://github.com/Damir-k1ng/Pirozhochek/releases/latest/download/ai-film-production-skill.zip) и загрузите его в разделе Skills.
+В Codex:
 
-Вместе со скиллом ставятся скрипты, шаблон, шрифты и фильтры. Для монтажа нужны Python 3 и [ffmpeg](https://ffmpeg.org/download.html), для анимированного шаблона ещё Node.js, для `adapt-lut.py` нужен numpy.
+```bash
+codex plugin marketplace add Damir-k1ng/Pirozhochek
+codex plugin add pirozhochek@pirozhochek
+```
 
-После этого просто попросите: «Давай снимем сцену…» или «Смонтируй эти дубли по скиллу».
+**3. Положите видео в папку, откройте в ней агента и напишите, что нужно:**
 
-## Попробовать за минуту
+> Смонтируй Reels из видео в этой папке: убери паузы и оговорки, поставь титры, в начале заголовок, в конце призыв подписаться на @ник.
+
+При первом запуске агент предложит установить распознавание речи (около 300 МБ и модель на 1,6 ГБ). Другие агенты, Windows и связка с Higgsfield: [docs/connect.md](docs/connect.md).
+
+## Без агента, из терминала
 
 ```bash
 git clone https://github.com/Damir-k1ng/Pirozhochek && cd Pirozhochek
-python3 skills/ai-film-production/scripts/assemble.py --demo
+bin/pirozhochek setup               # один раз
+bin/pirozhochek reel видео.mp4 --title "Заголовок" --cta "Подпишись @ник"
 ```
 
-Команда сама создаст учебные клипы и соберёт `demo/demo.mp4`. Свои файлы не нужны. Анимированный вариант:
+На Windows вместо `bin/pirozhochek` пишите `python -m pirozhochek`. Чтобы команда работала из любой папки: `uv tool install git+https://github.com/Damir-k1ng/Pirozhochek`.
 
-```bash
-cd skills/ai-film-production/templates/remotion-reels
-npm install && npm run demo && npm run render
-```
+Результат появится в папке `montage` рядом с видео: ролик, субтитры `.srt` и план монтажа, который можно поправить и собрать заново командой `render`. Исходники не меняются.
 
-## Что внутри
+| Команда | Что делает |
+|---|---|
+| `reel` | Всё сразу: паузы, титры, 9:16, громкость, проверка |
+| `plan`, `render` | То же в два шага, между ними можно править план |
+| `transcribe` | Текст речи с секундами |
+| `check`, `frames`, `probe` | Проверка ролика, стоп-кадры, сведения о файле |
+| `edl` | Склейки для DaVinci Resolve и Premiere |
+| `tools` | Список и установка внешних инструментов |
+| `connect` | Подключение к Claude Code, Codex и Higgsfield |
+| `doctor` | Что установлено и чего не хватает |
+
+Все настройки: `bin/pirozhochek reel --help`.
+
+## Внешние инструменты
+
+Они расширяют Pirozhochek, но для обычного монтажа не нужны. Каждый ставится одной командой из репозитория своего автора: `bin/pirozhochek tools install имя`. Посмотреть команды без установки: добавьте `--dry-run`. Поставить все: `--all`.
+
+| Имя | Проект | Что делает | Что нужно |
+|---|---|---|---|
+| `hyperframes` | [HyperFrames](https://github.com/heygen-com/hyperframes) | Графика и ролики из HTML | Node.js 22+ |
+| `remotion` | [Remotion Skills](https://github.com/remotion-dev/skills) | Ролики на React | Компаниям от 4 человек нужна платная лицензия |
+| `video-use` | [video-use](https://github.com/browser-use/video-use) | Монтаж по расшифровке, вырезает оговорки | Платный ключ ElevenLabs |
+| `auto-editor` | [auto-editor](https://github.com/WyattBlue/auto-editor) | Вырезает тишину, выгружает проект в монтажные программы | uv |
+| `video-shotcraft` | [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | Промо и раскадровка | Node.js |
+| `whisperx` | [WhisperX](https://github.com/m-bain/whisperX) | Точное время каждого слова | uv, около 7 ГБ места |
+| `autoclip` | [AutoClip](https://github.com/zhouxiaoka/autoclip) | Нарезает Shorts из длинных роликов | Ключ языковой модели |
+| `ffmpeg-skill` | [FFmpeg Skill](https://github.com/kajisho5/ffmpeg-skill) | Техническая рутина ffmpeg | ffmpeg |
+| `davinci` | [DaVinci Resolve MCP](https://github.com/samuelgursky/davinci-resolve-mcp) | Управляет DaVinci Resolve из агента | Resolve Studio 18.5+, в бесплатной версии возможности ограничены |
+
+Их код в этом репозитории не лежит, права принадлежат авторам. Ещё проекты и выбор под задачу: [docs/video-skills.md](docs/video-skills.md).
+
+## Скиллы
+
+- [`reels-editor`](skills/reels-editor/SKILL.md): как агенту монтировать готовое видео программой Pirozhochek.
+- [`ai-film-production`](skills/ai-film-production/SKILL.md): как снимать реалистичные ИИ-фильмы и рекламные Reels, от сценария до экспорта.
+
+Для claude.ai скачайте [ai-film-production-skill.zip](https://github.com/Damir-k1ng/Pirozhochek/releases/latest/download/ai-film-production-skill.zip) и загрузите в разделе Skills. Сама программа работает только на компьютере.
+
+## Методика ai-film-production
 
 | Этап | О чём |
 |---|---|
@@ -53,7 +102,7 @@ npm install && npm run demo && npm run render
 
 Плюс готовые шаблоны: список планов, лист непрерывности, бриф для промпта и разбор сцены по планам.
 
-## Готовые сборщики
+## Сборщики по сценарию
 
 Всё лежит в [`skills/ai-film-production`](skills/ai-film-production):
 
@@ -66,25 +115,15 @@ npm install && npm run demo && npm run render
 | [`assets/luts`](skills/ai-film-production/assets/luts) | Цветовые фильтры `.cube`: reels-clean, teal-orange, warm-film, и `scripts/adapt-lut.py` для смягчения чужих LUT под обычное видео |
 | [`docs/greenscreen-cta.md`](docs/greenscreen-cta.md) | Как наложить анимированную плашку «Подписаться» на хромакее |
 
-## Каталог видео-скиллов
-
-Десять открытых проектов, с которыми работает скилл: HyperFrames, OpenMontage, Video Use, Lemo-Opuscar, Video Shotcraft, Brag, AutoClip, OpenMotion, Rea Video и FFmpeg Skill. Что каждый делает, лицензии и какой брать под задачу: [`docs/video-skills.md`](docs/video-skills.md). Поставить все сразу: `bash scripts/install-video-skills.sh`.
-
-## Инструменты
-
-- Генерация изображений и видео: Higgsfield (Soul Cinema, Seedream, Seedance и др.). Модели и цены меняются, скилл просит проверять их перед работой.
-- Монтаж: ffmpeg, любой NLE.
-- Превиз: Blender.
-
 ## Счётчик установок
 
-Число вверху страницы показывает, сколько раз скачали архивы скилла из релизов. Сюда входят установки, обновления и повторные скачивания, а клонирование через `git` не входит. Считает сам GitHub: **скилл ничего не отправляет с вашего компьютера.**
+Число вверху страницы показывает, сколько раз скачали архивы из релизов. Сюда входят установки плагина в Claude Code, обновления и повторные скачивания. Установки в Codex и клонирование через `git` не входят. Считает сам GitHub: **программа ничего не отправляет с вашего компьютера.**
 
 ## Автор и подпись в роликах
 
 **Damir Kabdulla.**
 
-Сборщики записывают в свойства готового файла (поле comment) строку «Made with ai-film-production by Damir Kabdulla». На картинке её нет, личных данных в ней тоже нет. Отключить: `"credit": false` в `shots.json` или убрать `--metadata=...` в `package.json` шаблона.
+Программа записывает в свойства готового файла (поле comment) строку «Made with Pirozhochek by Damir Kabdulla». На картинке её нет, личных данных в ней тоже нет. Отключить: `--no-credit` в командах `reel` и `plan`, `"credit": false` в плане или `shots.json`; или убрать `--metadata=...` в `package.json` шаблона.
 
 По лицензии MIT при копировании и переделке проекта нужно сохранять файл [LICENSE](LICENSE) с именем автора.
 
@@ -94,7 +133,7 @@ npm install && npm run demo && npm run render
 
 ## Вклад
 
-Issues и pull requests приветствуются: новые приёмы, шаблоны, переводы, примеры сцен. Проверки: `python3 -m unittest discover -s tests` (нужны numpy и pyyaml). Чтобы выпустить новую версию, поднимите `version` в `.claude-plugin/plugin.json`: после слияния в `main` релиз соберётся сам.
+Issues и pull requests приветствуются: новые приёмы, шаблоны, переводы, примеры сцен. Проверки: `python3 -m unittest discover -s tests` (нужны numpy и pyyaml). Чтобы выпустить новую версию, поднимите версию в `pirozhochek/__init__.py`, `.claude-plugin/plugin.json` и `.codex-plugin/plugin.json`: после слияния в `main` релиз соберётся сам.
 
 Если скилл помог, поставьте ⭐
 

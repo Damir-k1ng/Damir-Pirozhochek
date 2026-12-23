@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pirozhochek": {
+      "command": "python3",
+      "args": [
+        "./pirozhochek/__main__.py",
+        "mcp"
+      ],
+      "cwd": "."
+    }
+  }
+}

@@ -1,14 +1,17 @@
 {
   "name": "pirozhochek",
-  "description": "Скиллы Damir Kabdulla для создания и монтажа видео",
-  "owner": {"name": "Damir Kabdulla", "url": "https://github.com/Damir-k1ng"},
+  "description": "Монтажная программа и скиллы Damir Kabdulla для видео",
+  "owner": {
+    "name": "Damir Kabdulla",
+    "url": "https://github.com/Damir-k1ng"
+  },
   "plugins": [
     {
-      "name": "ai-film-production",
-      "description": "Создание и монтаж реалистичных ИИ-видео и рекламных Reels",
+      "name": "pirozhochek",
+      "description": "Монтажная программа для Claude Code и Codex: сырое видео → готовый Reels с титрами, плюс методика съёмки ИИ-видео, шрифты, фильтры и шаблон Remotion.",
       "source": {
         "source": "archive",
-        "url": "https://github.com/Damir-k1ng/Pirozhochek/releases/latest/download/ai-film-production-plugin.zip"
+        "url": "https://github.com/Damir-k1ng/Pirozhochek/releases/latest/download/pirozhochek-plugin.zip"
       }
     }
   ]

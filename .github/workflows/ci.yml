@@ -13,6 +13,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pip install numpy pyyaml
       - run: python3 -m unittest discover -s tests -v
+      - run: pip install . && cd / && pirozhochek doctor || test $? -eq 1
       - run: bash -n scripts/*.sh skills/ai-film-production/scripts/*.sh
   template:
     runs-on: ubuntu-latest

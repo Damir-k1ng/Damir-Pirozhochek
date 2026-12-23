@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf dist && mkdir -p dist/tmp
-git archive --format=zip -o dist/ai-film-production-plugin.zip HEAD .claude-plugin/plugin.json README.md LICENSE skills
+git archive --format=zip -o dist/pirozhochek-plugin.zip HEAD .claude-plugin/plugin.json README.md LICENSE skills pirozhochek bin
 git archive HEAD LICENSE skills/ai-film-production | tar -x -C dist/tmp
 cp dist/tmp/LICENSE dist/tmp/skills/ai-film-production/LICENSE
 (cd dist/tmp/skills && python3 -m zipfile -c ../../ai-film-production-skill.zip ai-film-production)

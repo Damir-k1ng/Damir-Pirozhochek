@@ -1,0 +1,41 @@
+{
+  "name": "pirozhochek",
+  "version": "2.0.0",
+  "description": "Монтажная программа для Claude Code и Codex: сырое видео → готовый Reels с титрами, плюс методика съёмки ИИ-видео, шрифты, фильтры и шаблон Remotion.",
+  "author": {
+    "name": "Damir Kabdulla",
+    "url": "https://github.com/Damir-k1ng"
+  },
+  "homepage": "https://github.com/Damir-k1ng/Pirozhochek",
+  "repository": "https://github.com/Damir-k1ng/Pirozhochek",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "reels",
+    "montage",
+    "ffmpeg",
+    "mcp",
+    "subtitles",
+    "remotion",
+    "russian"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "Pirozhochek",
+    "shortDescription": "Сырое видео → готовый Reels",
+    "longDescription": "Монтажная программа для Claude Code и Codex: сырое видео → готовый Reels с титрами, плюс методика съёмки ИИ-видео, шрифты, фильтры и шаблон Remotion.",
+    "developerName": "Damir Kabdulla",
+    "category": "Creativity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/Damir-k1ng/Pirozhochek",
+    "defaultPrompt": [
+      "Смонтируй Reels из видео в этой папке",
+      "Вырежи паузы и добавь титры",
+      "Проверь готовый ролик перед публикацией"
+    ]
+  }
+}
