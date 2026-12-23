@@ -1,3 +1,4 @@
+// Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Damir-Pirozhochek · MIT
 import React from 'react';
 import {
   AbsoluteFill,

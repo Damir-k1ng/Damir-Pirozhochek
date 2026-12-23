@@ -1,3 +1,4 @@
+// Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Damir-Pirozhochek · MIT
 import React from 'react';
 import {
   AbsoluteFill,
@@ -11,6 +12,7 @@ import {
   useVideoConfig,
 } from 'remotion';
 import {FollowCta, FollowCtaProps} from './FollowCta';
+import {CAPS, SCRIPT, useReelsFonts} from './fonts';
 
 // ---------- Типы входных данных (reels.json) ----------
 export type Shot = {
@@ -70,9 +72,8 @@ const WordCaption: React.FC<{c: Caption; accent: string}> = ({c, accent}) => {
         style={{
           width: '88%',
           textAlign: 'center',
-          fontFamily: script ? '"Brush Script MT", "Segoe Script", cursive' : 'Inter, "Arial Black", sans-serif',
-          fontWeight: script ? 400 : 900,
-          fontStyle: script ? 'italic' : 'normal',
+          fontFamily: script ? SCRIPT : CAPS,
+          fontWeight: 400, // начертание уже в самом файле шрифта
           fontSize: c.size ?? (script ? 110 : 86),
           lineHeight: 1.05,
           textTransform: script ? 'none' : 'uppercase',
@@ -156,14 +157,15 @@ const EndCard: React.FC<{brand: string; line: string; accent: string}> = ({brand
       <svg width={220} height={220} viewBox="0 0 200 200" style={{transform: `rotate(${frame * 3}deg)`}}>
         <circle cx={100} cy={100} r={90} fill="none" stroke="#C12BF5" strokeWidth={22} strokeLinecap="round" strokeDasharray={565} strokeDashoffset={ring} />
       </svg>
-      <div style={{marginTop: 40, fontFamily: 'Inter, sans-serif', fontWeight: 800, fontSize: 96, color: 'white', opacity: txt, transform: `translateY(${(1 - txt) * 40}px)`}}>{brand}</div>
-      <div style={{marginTop: 20, fontFamily: 'Inter, sans-serif', fontSize: 44, color: accent, opacity: txt}}>{line}</div>
+      <div style={{marginTop: 40, fontFamily: CAPS, fontSize: 96, color: 'white', opacity: txt, transform: `translateY(${(1 - txt) * 40}px)`}}>{brand}</div>
+      <div style={{marginTop: 20, fontFamily: CAPS, fontSize: 44, color: accent, opacity: txt}}>{line}</div>
     </AbsoluteFill>
   );
 };
 
 // ---------- Основная композиция ----------
 export const Reels: React.FC<ReelsProps> = (p) => {
+  useReelsFonts();
   const {fps} = useVideoConfig();
   const f = (s: number) => Math.round(s * fps);
 

@@ -1,6 +1,6 @@
 # Шрифты для Reels
 
-Десять открытых шрифтов с кириллицей из [google/fonts](https://github.com/google/fonts). Все под SIL Open Font License 1.1, текст лицензии лежит рядом с каждым файлом (`*.OFL.txt`). Здесь статичные начертания ExtraBold (у Oswald Bold), вырезанные из вариативных файлов, потому что libass и drawtext берут вариативный шрифт в начертании Regular.
+Одиннадцать открытых шрифтов с кириллицей из [google/fonts](https://github.com/google/fonts). Все под SIL Open Font License 1.1, текст лицензии лежит рядом с каждым файлом (`*.OFL.txt`). Здесь статичные начертания ExtraBold (у Oswald Bold, у Pacifico и Russo One единственное), вырезанные из вариативных файлов, потому что libass и drawtext берут вариативный шрифт в начертании Regular.
 
 | Шрифт | Файл | Для чего |
 |---|---|---|
@@ -13,6 +13,7 @@
 | Oswald Bold | `OswaldBold.ttf` | Узкий: длинные слова, цифры, счётчики |
 | Russo One | `RussoOne.ttf` | Спорт, игры, геймерский стиль |
 | Golos Text ExtraBold | `GolosTextExtraBold.ttf` | Хорошо читается на кириллице, мелкий текст |
+| Pacifico | `Pacifico.ttf` | Рукописный акцент и призыв в конце ролика |
 | Onest ExtraBold | `OnestExtraBold.ttf` | Современный гротеск для брендов |
 
 У Bebas Neue и Anton в Google Fonts нет кириллицы, поэтому их здесь нет.

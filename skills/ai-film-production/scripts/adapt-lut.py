@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Автор: Damir Kabdulla · https://github.com/Damir-k1ng/Damir-Pirozhochek
+# SPDX-License-Identifier: MIT
 """Адаптирует «жёсткий» LUT (часто сделанный под Log) к обычному видео Rec.709.
 
 Что делает:
@@ -17,6 +19,9 @@
 import argparse
 import colorsys
 import numpy as np
+
+__author__ = "Damir Kabdulla"
+
 def load(p):
     v=[l.split() for l in open(p) if l.strip() and l.strip()[0] in '0123456789.-']
     a=np.array(v,float); N=round(len(a)**(1/3)); return a.reshape(N,N,N,3),N
