@@ -58,6 +58,15 @@ def has_filter(name):
     return name in _filters
 
 
+def matrix(space, w, h):
+    """Цветовая матрица исходника. Если не подписана: у маленького видео bt601, у HD bt709, как принято в плеерах."""
+    if space in ("smpte170m", "bt470bg", "fcc"):
+        return "bt601"
+    if space in (None, "unknown", "reserved", "gbr") and max(w, h) < 1200:
+        return "bt601"
+    return "bt2020" if space in ("bt2020nc", "bt2020_ncl") else "bt709"
+
+
 def probe(path):
     if not os.path.isfile(path):
         raise UserError(f"нет файла {path}")
@@ -74,7 +83,7 @@ def probe(path):
             num, den = (s.get("avg_frame_rate") or "0/1").split("/")
             info["video"] = {"codec": s.get("codec_name"), "width": w, "height": h,
                              "fps": round(float(num) / float(den), 3) if float(den) else 0,
-                             "pix_fmt": s.get("pix_fmt"), "hdr": s.get("color_transfer") in HDR}
+                             "pix_fmt": s.get("pix_fmt"), "hdr": s.get("color_transfer") in HDR, "matrix": matrix(s.get("color_space"), w, h)}
         elif s["codec_type"] == "audio" and not info["audio"]:
             info["audio"] = {"codec": s.get("codec_name"), "rate": int(s.get("sample_rate") or 0),
                              "channels": s.get("channels")}

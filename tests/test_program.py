@@ -25,6 +25,12 @@ def read(args, dtype):
     return np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", *args, "-"], capture_output=True, check=True).stdout, dtype)
 
 
+def planes(path, w=180, h=320):
+    """Средние Y, Cb, Cr каждого кадра прямо из файла, без преобразований цвета в ffmpeg."""
+    raw = read(["-i", path, "-f", "rawvideo", "-pix_fmt", "yuv420p"], np.uint8).reshape(-1, w * h * 3 // 2)
+    return np.stack([raw[:, :w * h].mean(1), raw[:, w * h:w * h * 5 // 4].mean(1), raw[:, w * h * 5 // 4:].mean(1)], 1)
+
+
 def quiet(*_):
     pass
 
@@ -65,14 +71,32 @@ class Montage(unittest.TestCase):
         out = self.render(p, punch=1.0)
         info = media.probe(out)
         self.assertAlmostEqual(info["duration"], 4.8, delta=0.1)
-        gray = read(["-i", out, "-vf", "scale=8:8", "-f", "rawvideo", "-pix_fmt", "gray"], np.uint8).reshape(-1, 64).mean(1)
+        gray = planes(out)[:, 0]
         sound = read(["-i", out, "-ac", "1", "-ar", "8000", "-f", "f32le"], np.float32)
         for t in (0.5, 1.5, 3.0, 4.2):
             src = t if t < a else t + b - a
-            self.assertAlmostEqual((gray[int(t * 30)] * 219 / 255) / 30, src, delta=0.08)
+            self.assertAlmostEqual((gray[int(t * 30)] - 16) / 30, src, delta=0.08)
             part = sound[int(t * 8000):int(t * 8000) + 800]
             hz = np.abs(np.fft.rfft(part)).argmax() * 10
             self.assertAlmostEqual(hz, 200 + 100 * int(src), delta=10)
+
+    def test_colors_stay_the_same(self):
+        """Телесный цвет не меняется, какой бы матрицей и диапазоном ни был подписан исходник."""
+        for matrix, tag, rng in (("bt709", "bt709", "tv"), ("bt601", "smpte170m", "tv"), ("bt709", "bt709", "pc")):
+            for lut in (None, "same"):
+                with self.subTest(matrix=matrix, range=rng, lut=lut):
+                    src = os.path.join(self.tmp.name, f"{matrix}{rng}.mp4")
+                    ff("-f", "lavfi", "-i", "color=0xC89678:s=180x320:r=30:d=1", "-vf",
+                       f"scale=out_color_matrix={matrix}:out_range={rng},format=yuv420p,setparams=colorspace={tag}:range={rng}", *X264, src)
+                    if lut:
+                        lut = os.path.join(self.tmp.name, "same.cube")
+                        with open(lut, "w") as f:
+                            f.write("LUT_3D_SIZE 2\n" + "".join(f"{r} {g} {b}\n" for b in (0, 1) for g in (0, 1) for r in (0, 1)))
+                    _, p = self.make([src], lut=lut)
+                    r, g, b = (x / 255 for x in (0xC8, 0x96, 0x78))
+                    y = 0.2126 * r + 0.7152 * g + 0.0722 * b
+                    want = [16 + 219 * y, 128 + 224 * (b - y) / 1.8556, 128 + 224 * (r - y) / 1.5748]
+                    self.assertLess(np.abs(planes(self.render(p))[10] - want).max(), 3)
 
     def test_captions_title_and_exact_length(self):
         words = [{"t": "Привет,", "a": 0.2, "b": 0.8}, {"t": "{мир}", "a": 0.9, "b": 1.5}, {"t": "лишнее", "a": 2.5, "b": 3.0}]

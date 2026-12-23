@@ -48,19 +48,21 @@ def fit_chain(c, info, size):
     if mode == "auto":
         a, b = v["width"] / v["height"], W / H
         mode = "crop" if min(a, b) / max(a, b) > 0.6 else "blur"
+    # матрицу и диапазон приводим к bt709 явно: разные версии ffmpeg угадывают их по-разному и меняют тон кожи
+    color = f":in_color_matrix={'bt709' if v['hdr'] else v['matrix']}:out_color_matrix=bt709:out_range=tv"
     fx, fy = c.get("focus") or [0.5, 0.5]
     zoom = max(1.0, float(c.get("zoom") or 1))
     if mode == "crop":
         Z = [round(x * zoom / 2) * 2 for x in (W, H)]
-        return (f"scale={Z[0]}:{Z[1]}:force_original_aspect_ratio=increase:flags=lanczos,"
+        return (f"scale={Z[0]}:{Z[1]}:force_original_aspect_ratio=increase:flags=lanczos{color},"
                 f"crop={W}:{H}:x='min(max(iw*{fx}-ow/2,0),iw-ow)':y='min(max(ih*{fy}-oh/2,0),ih-oh)'")
     n = c["n"]
     k = min(W / v["width"], H / v["height"]) * zoom
     fw, fh = (round(v[s] * k / 2) * 2 for s in ("width", "height"))
     sw, sh = W // 8 * 2, H // 8 * 2
-    return (f"split[f{n}][g{n}];[g{n}]scale={sw}:{sh}:force_original_aspect_ratio=increase,crop={sw}:{sh},"
+    return (f"split[f{n}][g{n}];[g{n}]scale={sw}:{sh}:force_original_aspect_ratio=increase{color},crop={sw}:{sh},"
             f"gblur=sigma=14,eq=brightness=-0.08,scale={W}:{H}[b{n}];"
-            f"[f{n}]scale={fw}:{fh}:flags=lanczos,crop='min(iw,{W})':'min(ih,{H})':"
+            f"[f{n}]scale={fw}:{fh}:flags=lanczos{color},crop='min(iw,{W})':'min(ih,{H})':"
             f"x='min(max(iw*{fx}-ow/2,0),iw-ow)':y='min(max(ih*{fy}-oh/2,0),ih-oh)'[t{n}];"
             f"[b{n}][t{n}]overlay=(W-w)/2:(H-h)/2")
 
@@ -94,9 +96,14 @@ def graph(plan, total):
         video.append(f"{v},setsar=1,format=yuv420p[v{n}]")
         length = count / fps
         if info["audio"]:
+            # режем по отсчётам, а не через aselect: в ffmpeg 8.0 он пропускает весь звук
+            one, k = RATE // fps, len(pieces)
             audio.append(f"[{n}:a:0]aresample={RATE}:async=1:first_pts=0,aformat=sample_fmts=fltp:channel_layouts=stereo,"
-                         f"apad=whole_dur={(last - first) / fps:.6f},asetnsamples=n={RATE // fps}:p=1,aselect='{pick}',asetpts=N/SR/TB,"
-                         f"atrim=end_sample={count * RATE // fps}[a{n}]")
+                         f"apad=whole_dur={(last - first) / fps:.6f},asplit={k}" + "".join(f"[s{n}_{i}]" for i in range(k)))
+            for i, (x, y) in enumerate(pieces):  # 5 мс плавного входа и выхода убирают щелчки на склейках
+                audio.append(f"[s{n}_{i}]atrim=start_sample={(x - first) * one}:end_sample={(y - first) * one},asetpts=PTS-STARTPTS,"
+                             f"afade=t=in:d=0.005,afade=t=out:st={(y - x) / fps - 0.005:.6f}:d=0.005[p{n}_{i}]")
+            audio.append("".join(f"[p{n}_{i}]" for i in range(k)) + f"concat=n={k}:v=0:a=1[a{n}]")
         else:
             audio.append(f"anullsrc=r={RATE}:cl=stereo,aformat=sample_fmts=fltp,atrim=duration={length:.6f}[a{n}]")
     m = len(plan["clips"])
@@ -106,7 +113,9 @@ def graph(plan, total):
         flag = "+".join(f"between(on,{a},{b})" for a, b in spans)
         tail.append(f"zoompan=z='1+{plan['punch'] - 1:.3f}*({flag})':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)*0.35':d=1:s={W}x{H}:fps={fps}")
     if plan["lut"]:
-        tail.append(f"lut3d=file={esc_path(plan['lut'])}")
+        # 10 бит: точнее, и обычный gbrp в ffmpeg 8.0 портит полосу у правого края
+        tail.append(f"scale=in_color_matrix=bt709:in_range=tv,format=gbrp10le,lut3d=file={esc_path(plan['lut'])},"
+                    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p")
     video.append(",".join(tail) + "[vc]")
     voice = "".join(f"[a{i}]" for i in range(m)) + f"concat=n={m}:v=0:a=1,highpass=f=70"
     if plan["music"]:
@@ -163,8 +172,8 @@ def render(plan, draft=False, log=print):
         try:
             ffmpeg("-y", *inputs, "-filter_complex", ";".join(video + audio), "-map", "[vo_]", "-map", "[ao]",
                    "-c:v", "libx264", "-preset", "veryfast" if draft else "medium", "-crf", "26" if draft else "18",
-                   "-profile:v", "high", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709",
-                   "-colorspace", "bt709", "-r", str(fps), "-c:a", "aac", "-b:a", "192k", "-ar", str(RATE),
+                   "-profile:v", "high", "-pix_fmt", "yuv420p", "-bsf:v",
+                   "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=0", "-r", str(fps), "-c:a", "aac", "-b:a", "192k", "-ar", str(RATE),
                    "-frames:v", str(total), "-t", f"{seconds:.6f}", "-movflags", "+faststart", *meta, part)
             os.replace(part, out)
         finally:
