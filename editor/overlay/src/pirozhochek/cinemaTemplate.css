@@ -1,0 +1,53 @@
+.cinema-drop {
+  position: relative; display: grid; justify-items: center; gap: 4px; padding: 16px 12px;
+  color: #dff8f5; text-align: center; border: 1px dashed #3f7f7b; border-radius: 10px; background: #14211f; cursor: pointer;
+}
+.cinema-drop:hover, .cinema-drop.is-dragging { border-color: #35ead9; background: #17302d; }
+.cinema-drop strong { font-size: 13px; }
+.cinema-drop small, .cinema-toggle small { color: #a9b8c0; font-size: 11px; line-height: 1.4; }
+.cinema-drop > input, .cinema-picker label > input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.cinema-drop:focus-within, .cinema-picker label:focus-within { outline: 2px solid #41d4cd; }
+.cinema-status { display: grid; gap: 6px; }
+.cinema-status progress { width: 100%; height: 6px; accent-color: #35ead9; }
+.cinema-toggle { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px; align-items: start; font-size: 12px; cursor: pointer; }
+.cinema-toggle input { margin: 2px 0 0; accent-color: #35ead9; }
+.cinema-toggle span { display: grid; gap: 2px; }
+.cinema-toggle b { display: flex; align-items: center; gap: 4px; }
+.cinema-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.cinema-slots > button {
+  position: relative; display: grid; place-items: center; aspect-ratio: 9 / 13; padding: 0; overflow: hidden;
+  color: #7f909a; border: 1px solid #2f3a44; border-radius: 7px; background: #1b2229; cursor: pointer;
+}
+.cinema-slots > button.is-fixed { border-color: #7f8f98; }
+.cinema-slots > button.is-active { border-color: #35ead9; box-shadow: 0 0 0 1px #35ead9; }
+.cinema-slots img, .cinema-picker img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cinema-slots i, .cinema-slots em { position: absolute; font-style: normal; font-size: 10px; line-height: 1; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+.cinema-slots i { top: 5px; left: 5px; font-weight: 700; }
+.cinema-slots em { right: 5px; bottom: 5px; }
+.cinema-picker { display: grid; gap: 7px; padding: 9px; font-size: 12px; border: 1px solid #2a333d; border-radius: 9px; background: #171c22; }
+.cinema-picker > div { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow-y: auto; }
+.cinema-picker button, .cinema-picker label {
+  position: relative; display: grid; place-items: center; align-content: center; gap: 3px; width: 52px; height: 62px; padding: 2px; overflow: hidden;
+  color: #c6d3da; font-size: 9px; text-align: center; border: 1px solid #37424d; border-radius: 6px; background: #10161d; cursor: pointer;
+}
+.cinema-picker button.is-active { border-color: #35ead9; }
+.cinema-picker svg { position: relative; }
+.cinema-picker img + svg { padding: 2px; color: #061819; border-radius: 50%; background: #35ead9; }
+.cinema-fields { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.cinema-fields legend { padding: 0 0 7px; font-size: 12px; font-weight: 700; }
+.cinema-fields > label:not(.template-upload) { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 12px; }
+.cinema-fields input, .cinema-fields select {
+  width: 100%; min-width: 0; min-height: 30px; padding: 3px 8px; color: inherit; font-size: 12px; border: 1px solid #37424d; border-radius: 6px; background: #10161d;
+}
+.cinema-fields .cinema-music { justify-self: start; }
+.cinema-fields .cinema-music input { min-height: 0; }
+.cinema-fields > output { color: #b4c0cc; font-size: 12px; }
+.cinema-inspector { display: flex; flex-direction: column; }
+.cinema-inspector .template-setup { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.cinema-actions { display: flex; gap: 8px; padding-top: 10px; }
+.cinema-actions .template-apply { flex: 1; min-height: 42px; font-size: 13px; }
+.cinema-actions button:not(.template-apply) { padding: 0 12px; color: inherit; border: 1px solid #37424d; border-radius: 8px; background: #191f25; cursor: pointer; }
+
+/* Обложка при наведении меняется на видео: нажатие не должно теряться вместе с ней. */
+.template-card .subject-outline-entry-preview > :is(img, video) { pointer-events: none; }
+.mobile-sheet-tabs button { padding-inline: 8px; }

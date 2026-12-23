@@ -1,6 +1,6 @@
 {
   "name": "pirozhochek",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Монтажная программа для Claude Code и Codex: сырое видео → готовый Reels с титрами, плюс методика съёмки ИИ-видео, шрифты, фильтры и шаблон Remotion.",
   "author": {
     "name": "Damir Kabdulla",

@@ -1,17 +1,21 @@
 """Проверки программы pirozhochek: монтаж, титры, MCP-сервер. Запуск: python3 -m unittest discover -s tests"""
 import json
 import os
+import pathlib
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
+import urllib.request
+import zipfile
 from unittest import mock
 
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from pirozhochek import __version__, captions, check, cli, mcp, media, plan, render, speech, tools  # noqa: E402
+from pirozhochek import __version__, captions, check, cli, editor, mcp, media, plan, render, speech, tools  # noqa: E402
 
 ENTRY = os.path.join(ROOT, "pirozhochek", "__main__.py")
 X264 = ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p"]
@@ -220,6 +224,46 @@ class Server(unittest.TestCase):
         self.assertEqual(r[7]["error"]["code"], -32602)
         self.assertEqual(json.loads(r[8]["result"]["content"][0]["text"])["status"], "done")
         self.assertEqual(r[9]["error"]["code"], -32601)
+
+
+class Editor(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = tmp.name
+
+    def build(self, folder):
+        os.makedirs(folder)
+        for name, text in (("index.html", "<title>Pirozhochek</title>"), (editor.MARK, "{}"), ("a.mjs", "1")):
+            with open(os.path.join(folder, name), "w") as f:
+                f.write(text)
+        return folder
+
+    def test_serves_with_isolation_headers(self):
+        s = editor.server(self.build(os.path.join(self.home, "e")), 0)
+        self.addCleanup(s.server_close)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        self.addCleanup(s.shutdown)
+        with urllib.request.urlopen(f"http://127.0.0.1:{s.server_address[1]}/a.mjs") as r:
+            self.assertEqual(r.headers["Cross-Origin-Embedder-Policy"], "require-corp")
+            self.assertEqual(r.headers["Content-Type"], "text/javascript")
+        with self.assertRaises(media.UserError):
+            editor.server(self.home, s.server_address[1])
+
+    def test_downloads_once_and_rejects_bad_archive(self):
+        archive, target = os.path.join(self.home, "x.zip"), os.path.join(self.home, "h", "2.1.0")
+        source = self.build(os.path.join(self.home, "src"))
+        with zipfile.ZipFile(archive, "w") as z:
+            for name in os.listdir(source):
+                z.write(os.path.join(source, name), name)
+        with mock.patch.object(editor, "ARCHIVE", pathlib.Path(archive).as_uri()):
+            editor.download(target, quiet)
+        self.assertTrue(editor.ready(target))
+        with open(archive, "w") as f:
+            f.write("не архив")
+        with mock.patch.object(editor, "ARCHIVE", pathlib.Path(archive).as_uri()), self.assertRaises(media.UserError):
+            editor.download(os.path.join(self.home, "h", "other"), quiet)
+        self.assertEqual(os.listdir(os.path.join(self.home, "h")), ["2.1.0"])
 
 
 if __name__ == "__main__":
