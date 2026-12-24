@@ -7,7 +7,7 @@ import os
 import shutil
 import sys
 
-from . import __version__, check, media, plan, render, speech, tools
+from . import __version__, check, editor, media, plan, render, speech, tools
 
 
 def doctor():
@@ -158,6 +158,10 @@ def parser():
     q.add_argument("target", nargs="?", default="self", choices=["self", "higgsfield"])
     q.add_argument("--for", dest="who", default="auto", choices=["auto", "claude", "codex", "both"])
     q.add_argument("--dry-run", action="store_true", help="только показать команды")
+    q = add("editor", "открыть видеоредактор с шаблонами в браузере")
+    q.add_argument("--port", type=int, default=8321)
+    q.add_argument("--dir", help="папка с собранным редактором, если вы собрали его сами")
+    q.add_argument("--no-browser", action="store_true", help="не открывать браузер, только показать адрес")
     add("mcp", "запустить MCP-сервер (его вызывает агент)")
     return p
 
@@ -192,6 +196,8 @@ def run(a):
     if a.cmd == "mcp":
         from .mcp import serve
         serve()
+    elif a.cmd == "editor":
+        editor.serve(a.dir, a.port, not a.no_browser, log)
     elif a.cmd == "doctor":
         d = doctor()
         print(f"Pirozhochek {d['version']} · Python {d['python']}")

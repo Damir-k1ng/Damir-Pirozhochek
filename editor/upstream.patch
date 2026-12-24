@@ -1,0 +1,959 @@
+diff --git a/index.html b/index.html
+index 7ee67d7..9323eef 100644
+--- a/index.html
++++ b/index.html
+@@ -1,65 +1,20 @@
+ <!doctype html>
+-<html lang="en" translate="no" class="notranslate">
++<html lang="ru" translate="no" class="notranslate">
+   <head>
+     <meta charset="UTF-8" />
+-    <!-- The editor localizes its own live UI; external translation replaces React-owned text nodes. -->
++    <title>Pirozhochek: видеоредактор</title>
++    <meta name="claude:search" content="Видеоредактор в браузере с готовыми шаблонами роликов. Человек загружает фото и видео, программа сама подбирает кадры под ритм, а потом каждый клип, титр, фильтр и эффект можно поправить на таймлайне и сохранить MP4. Тёмный интерфейс с превью и дорожками. Video editor, шаблоны Reels, монтаж." />
+     <meta name="google" content="notranslate" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>Timeline Studio — Free Browser AI Video Editor & Voiceover Generator</title>
+-    <meta name="description" content="Create AI voiceovers, automatic captions, talking avatars, and timeline-based videos directly in your browser with Timeline Studio. Local-first editing with MP4 and WebM export." />
+-    <meta name="keywords" content="AI video editor, AI voiceover generator, automatic captions, talking avatar, browser video editor, text to speech, timeline editor, local AI, 视频编辑器, AI 配音, 自动字幕, 数字人" />
+-    <meta name="application-name" content="Timeline Studio" />
+-    <meta name="author" content="Timeline Studio" />
+-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+-    <link rel="canonical" href="https://video-editor.ai-creator.top/" />
+-    <link rel="help" href="https://video-editor.ai-creator.top/how-it-works/" />
+-    <link rel="privacy-policy" href="https://video-editor.ai-creator.top/privacy/" />
+-    <link rel="alternate" type="text/plain" href="https://video-editor.ai-creator.top/llms.txt" title="LLM product summary" />
+-    <link rel="service-doc" type="text/markdown" href="/agent-guide.md" title="Timeline Studio agent guide" />
+-    <link rel="https://agentskills.io/discovery" type="application/json" href="/.well-known/agent-skills/index.json" title="Agent Skills discovery index" />
++    <meta name="description" content="Видеоредактор с шаблонами: загрузите фото и видео, получите смонтированный ролик и поправьте его на таймлайне." />
+     <meta name="theme-color" content="#101720" />
+     <meta name="color-scheme" content="dark" />
+-    <meta name="apple-mobile-web-app-capable" content="yes" />
+-    <meta name="mobile-web-app-capable" content="yes" />
+-    <meta name="apple-mobile-web-app-title" content="Timeline Studio" />
+-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+     <link rel="manifest" href="/manifest.webmanifest" />
+-    <link rel="icon" href="/icons/timeline-studio-icon.svg" type="image/svg+xml" />
+-    <link rel="apple-touch-icon" href="/icons/timeline-studio-apple-touch.png" />
+-    <link rel="preconnect" href="https://huggingface.co" crossorigin />
+-    <link rel="dns-prefetch" href="https://cdn-lfs.huggingface.co" />
+-    <link rel="preconnect" href="https://www.modelscope.cn" crossorigin />
+-
+-    <meta property="og:type" content="website" />
+-    <meta property="og:site_name" content="Timeline Studio" />
+-    <meta property="og:title" content="Timeline Studio — Browser AI Video Editor" />
+-    <meta property="og:description" content="Generate AI voiceovers, captions, talking avatars, and export timeline videos directly in your browser." />
+-    <meta property="og:url" content="https://video-editor.ai-creator.top/" />
+-    <meta property="og:image" content="https://video-editor.ai-creator.top/icons/timeline-studio-icon-512.png" />
+-    <meta property="og:image:width" content="512" />
+-    <meta property="og:image:height" content="512" />
+-    <meta property="og:image:alt" content="Timeline Studio AI video editor icon" />
+-    <meta property="og:locale" content="en_US" />
+-    <meta property="og:locale:alternate" content="zh_CN" />
+-
+-    <meta name="twitter:card" content="summary_large_image" />
+-    <meta name="twitter:title" content="Timeline Studio — Browser AI Video Editor" />
+-    <meta name="twitter:description" content="Local-first AI voiceover, automatic captions, talking avatars, and timeline video export." />
+-    <meta name="twitter:image" content="https://video-editor.ai-creator.top/icons/timeline-studio-icon-512.png" />
+-    <meta name="twitter:image:alt" content="Timeline Studio AI video editor icon" />
+-
+-    <script type="application/ld+json">{
+-      "@context":"https://schema.org",
+-      "@graph":[
+-        {"@type":"Organization","@id":"https://video-editor.ai-creator.top/#organization","name":"Timeline Studio","url":"https://video-editor.ai-creator.top/","logo":"https://video-editor.ai-creator.top/icons/timeline-studio-icon-512.png","sameAs":["https://github.com/MartinDelophy/ai-video-editor","https://huggingface.co/spaces/haixin/timeline-studio","https://youtu.be/mUXduGpBmwE"]},
+-        {"@type":"WebSite","@id":"https://video-editor.ai-creator.top/#website","url":"https://video-editor.ai-creator.top/","name":"Timeline Studio","description":"Free local-first browser AI video editor and voiceover generator.","publisher":{"@id":"https://video-editor.ai-creator.top/#organization"},"inLanguage":["en","zh-CN","ja","ko","es","fr","de","pt-BR","th","vi","ru"]},
+-        {"@type":["SoftwareApplication","WebApplication"],"@id":"https://video-editor.ai-creator.top/#app","name":"Timeline Studio","url":"https://video-editor.ai-creator.top/","applicationCategory":"MultimediaApplication","applicationSubCategory":"VideoEditor","browserRequirements":"Requires a modern browser with WebAssembly and MediaRecorder; WebGPU is recommended for local AI workflows.","operatingSystem":"Web browser","description":"A free, open-source, local-first browser AI video editor for multilingual voiceovers, automatic captions, AI music, talking portraits, multi-track editing, visual effects and deterministic MP4 or WebM export.","image":"https://video-editor.ai-creator.top/icons/timeline-studio-icon-512.png","screenshot":"https://raw.githubusercontent.com/MartinDelophy/ai-video-editor/main/docs/screenshots/editor-timeline.png","softwareVersion":"1.0.0","dateModified":"2026-09-02","inLanguage":["en","zh-CN","ja","ko","es","fr","de","pt-BR","th","vi","ru"],"license":"https://opensource.org/license/mit","isAccessibleForFree":true,"featureList":["Multilingual browser AI voiceover and authorized voice conversion","Whisper automatic captions","Browser-local AI music generation","Multi-track timeline editing","Browser-local video repair and subject effects","Transform and color keyframes","Browser-side MP4 and WebM export","Installable progressive web app"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},"publisher":{"@id":"https://video-editor.ai-creator.top/#organization"},"softwareHelp":"https://video-editor.ai-creator.top/how-it-works/","privacyPolicy":"https://video-editor.ai-creator.top/privacy/","sameAs":"https://github.com/MartinDelophy/ai-video-editor"}
+-      ]
+-    }</script>
++    <link rel="icon" href="/icons/pirozhochek.svg" type="image/svg+xml" />
+   </head>
+   <body>
+     <div id="root"></div>
+-    <noscript>Timeline Studio requires JavaScript to run the editor. Read the <a href="/features/">feature overview</a> or <a href="/how-it-works/">editing guide</a>.</noscript>
++    <noscript>Для работы редактора нужен JavaScript.</noscript>
+     <script type="module" src="/src/main.jsx"></script>
+   </body>
+ </html>
+diff --git a/public/manifest.webmanifest b/public/manifest.webmanifest
+index f3febe4..e63a282 100644
+--- a/public/manifest.webmanifest
++++ b/public/manifest.webmanifest
+@@ -1,49 +1,19 @@
+ {
+   "id": "/",
+-  "name": "Timeline Studio",
+-  "short_name": "Timeline",
+-  "description": "A local-first browser AI video editor for voiceovers, automatic captions, talking avatars, multi-track editing, and MP4 or WebM export.",
+-  "start_url": "/",
+-  "scope": "/",
++  "name": "Pirozhochek",
++  "short_name": "Pirozhochek",
++  "description": "Видеоредактор с шаблонами",
++  "start_url": "./",
++  "scope": "./",
+   "display": "standalone",
+-  "display_override": ["window-controls-overlay", "standalone", "browser"],
+-  "orientation": "landscape",
+   "background_color": "#090d13",
+   "theme_color": "#101720",
+-  "categories": ["productivity", "photo", "video"],
+   "icons": [
+     {
+-      "src": "/icons/timeline-studio-icon.svg",
++      "src": "icons/pirozhochek.svg",
+       "sizes": "any",
+       "type": "image/svg+xml",
+-      "purpose": "any maskable"
+-    },
+-    {
+-      "src": "/icons/timeline-studio-icon-192.png",
+-      "sizes": "192x192",
+-      "type": "image/png",
+       "purpose": "any"
+-    },
+-    {
+-      "src": "/icons/timeline-studio-icon-512.png",
+-      "sizes": "512x512",
+-      "type": "image/png",
+-      "purpose": "any maskable"
+-    }
+-  ],
+-  "shortcuts": [
+-    {
+-      "name": "New voiceover",
+-      "short_name": "Voiceover",
+-      "description": "Open Timeline Studio for local AI voiceover editing.",
+-      "url": "/?tool=audio",
+-      "icons": [
+-        {
+-          "src": "/icons/timeline-studio-icon-192.png",
+-          "sizes": "192x192",
+-          "type": "image/png"
+-        }
+-      ]
+     }
+   ]
+-}
++}
+\ No newline at end of file
+diff --git a/src/App.jsx b/src/App.jsx
+index 40af38d..6990276 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -25,6 +25,7 @@ import { AssetDragPreview, ExportProgressOverlay } from "./components/EditorOver
+ import { EditorSidebar } from "./components/EditorSidebar.jsx";
+ import { VisualReplacementDialog } from "./components/VisualReplacementDialog.jsx";
+ import { TemplateInspector } from "./components/TemplateLibrary.jsx";
++import { CinemaTemplateInspector } from "./pirozhochek/CinemaTemplateInspector.jsx";
+ import { FirstVisualGuide } from "./components/FirstVisualGuide.jsx";
+ import { MiganRepairDialog } from "./components/MiganRepairDialog.jsx";
+ import { DetailRestorationDialog } from "./components/DetailRestorationDialog.jsx";
+@@ -341,6 +342,7 @@ export function App({ hostSession = null }) {
+     controller.abort();
+   };
+   const trOption = (name, option) => {
++    if (activeLanguage === "ru" && option?.nameRu) return option.nameRu;
+     if (option?.kind === "stickerCategory") {
+       return activeLanguage !== "zh" && option.nameEn ? option.nameEn : name;
+     }
+@@ -1766,7 +1768,7 @@ export function App({ hostSession = null }) {
+       return { ...clip, url };
+     });
+   }
+-  const applyTimelineTemplate = ({ assets, bpm, music, builtInMusic, intro }) => {
++  const applyTimelineTemplate = ({ assets, bpm, music, builtInMusic, intro, cinema }) => {
+     if (!selectedTemplate || templateTracksBlocked) return;
+     const copy = templateCopy(activeLanguage);
+     const isCard = selectedTemplate.id === CARD_ROTATION_ID;
+@@ -1784,7 +1786,7 @@ export function App({ hostSession = null }) {
+     const targetRatio = !previous.length && (selectedTemplate.aspectRatio || ((!visualSegments.length || isCard) ? "1:1" : null));
+     const canAddMusic = !musicBlob && !trackLocks.music && trackVisibility.music !== false;
+     const result = createTemplateComposition(selectedTemplate, {
+-      assets, bpm, intro, language: activeLanguage, start, ratio, targetRatio,
++      assets, bpm, intro, cinema, language: activeLanguage, start, ratio, targetRatio,
+       overlays: visualOverlaySegments, markers: timelineMarkers, builtInMusic: canAddMusic && builtInMusic,
+       audioSegments, trackLocks, trackVisibility,
+     });
+@@ -1817,6 +1819,11 @@ export function App({ hostSession = null }) {
+     setCurrentTime(result.previewTime);
+     setPlayheadRevealRequest(result.visualSegments[0].id);
+     setShowFirstVisualGuide(false);
++    if (selectedTemplate.cinema) {
++      // Сразу к правке: выделен первый кадр, справа его настройки.
++      setSelectedTemplateId("");
++      selectTrackForInspector("image");
++    }
+     changeMobilePanel("");
+   };
+   const canReplaceVisual = (track, id) => {
+@@ -2023,7 +2030,8 @@ export function App({ hostSession = null }) {
+       />
+ 
+       <WebMcpReview agent={webMcp} language={activeLanguage} />
+-      <ClaudeChat language={activeLanguage} agent={webMcp} />
++      {/* Чат требует своего сервера с ключом, в Pirozhochek агент работает через Claude Code. */}
++      {import.meta.env.DEV && <ClaudeChat language={activeLanguage} agent={webMcp} />}
+       <div hidden>
+         {audioSegments.map((segment) => (
+           <audio
+@@ -2292,7 +2300,15 @@ export function App({ hostSession = null }) {
+           })}
+         />
+ 
+-        {inspectorTool === "templates" && selectedTemplate ? (
++        {inspectorTool === "templates" && selectedTemplate?.cinema ? (
++          <CinemaTemplateInspector key={selectedTemplateId} template={selectedTemplate} language={activeLanguage} closeLabel={t("close")} cancelLabel={t("cancel")}
++            onClose={() => setSelectedTemplateId("")}
++            draft={templateDrafts[selectedTemplateId] || {}}
++            setDraft={(update) => setTemplateDrafts((drafts) => ({ ...drafts, [selectedTemplateId]: update(drafts[selectedTemplateId] || {}) }))}
++            userAssets={userAssets} shouldAppend={shouldAppendTemplate} hasMusic={Boolean(musicBlob)}
++            musicLocked={trackLocks.music || trackVisibility.music === false} blocked={templateTracksBlocked}
++            onUpload={handleFiles} onApply={applyTimelineTemplate} trOption={trOption} />
++        ) : inspectorTool === "templates" && selectedTemplate ? (
+           <TemplateInspector key={selectedTemplateId} template={selectedTemplate} language={activeLanguage} closeLabel={t("close")} cancelLabel={t("cancel")}
+             onClose={() => setSelectedTemplateId("")}
+             draft={templateDrafts[selectedTemplateId] || {}}
+diff --git a/src/components/ExportSettingsPanel.jsx b/src/components/ExportSettingsPanel.jsx
+index 2c8b7cf..ef4fc24 100644
+--- a/src/components/ExportSettingsPanel.jsx
++++ b/src/components/ExportSettingsPanel.jsx
+@@ -94,7 +94,7 @@ export function ExportSettingsPanel({
+           <input
+             maxLength={96}
+             value={exportSettings.fileName || ""}
+-            placeholder="ai-voiceover"
++            placeholder="pirozhochek"
+             onChange={(event) => update({ fileName: event.target.value })}
+           />
+         </label>
+diff --git a/src/components/TemplateLibrary.jsx b/src/components/TemplateLibrary.jsx
+index 695e497..0ca10e3 100644
+--- a/src/components/TemplateLibrary.jsx
++++ b/src/components/TemplateLibrary.jsx
+@@ -81,7 +81,7 @@ export function TemplateLibrary({ language, selected, onSelect }) {
+   const card = cardRotationCopy(language);
+   const [hovered, setHovered] = useState("");
+   const startPreview = (id) => {
+-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setHovered(id);
++    if (window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) setHovered(id);
+   };
+   return (
+     <section className="subject-effect-capability-grid template-library mobile-panel-scroll-body" aria-label={copy.title}>
+diff --git a/src/components/TimelineEffects.jsx b/src/components/TimelineEffects.jsx
+index 0b2abce..7b776d8 100644
+--- a/src/components/TimelineEffects.jsx
++++ b/src/components/TimelineEffects.jsx
+@@ -1,3 +1,5 @@
++import { CINEMA_EFFECT_IDS, TITLE_EFFECT } from "../pirozhochek/cinemaEffects.js";
++import { TitleFields } from "../pirozhochek/TitleFields.jsx";
+ import { referenceEffectsCopy } from "../i18nReferenceTemplates.js";
+ import { REFERENCE_FRAME_EFFECTS } from "../lib/referenceTemplateEffects.js";
+ import { beatEffectCopy } from "../i18nBeatEffects.js";
+@@ -66,6 +68,12 @@ const EFFECT_PREVIEW_IMAGES = Object.freeze({
+   "ink-print": "/assets/effects/vfx/grain.webp",
+   "shape-flash": "/assets/effects/vfx/chromatic.webp",
+   "seven-slat-reveal": "/assets/effects/vfx/halo.webp",
++  "pz-title": "/assets/effects/vfx/vignette.webp",
++  "pz-zoom-punch": "/assets/effects/vfx/shake.webp",
++  "pz-light-burst": "/assets/effects/vfx/glow.webp",
++  "pz-strobe": "/assets/effects/vfx/glitch.webp",
++  "pz-lens": "/assets/effects/vfx/halo.webp",
++  "pz-iris": "/assets/effects/vfx/vignette.webp",
+   "film-orbit": "/assets/effects/vfx/glitch.webp",
+   "beat-strip": "/assets/effects/vfx/glitch.webp",
+   "memory-vortex": "/assets/effects/vfx/glow.webp",
+@@ -84,7 +92,7 @@ function TimelineEffectCard({ effect, label, onAdd, selected }) {
+     const source = EFFECT_PREVIEW_IMAGES[effect];
+     const image = imageRef.current?.getAttribute("src") === source ? imageRef.current : new Image();
+     imageRef.current = image;
+-    const clip = createEffectClip(effect, 0, effect === "shape-flash" || REFERENCE_FRAME_EFFECTS.includes(effect) ? getDefaultEffectDuration(effect) : 60);
++    const clip = createEffectClip(effect, 0, effect === "shape-flash" || CINEMA_EFFECT_IDS.includes(effect) || REFERENCE_FRAME_EFFECTS.includes(effect) ? getDefaultEffectDuration(effect) : 60);
+     if (!isFaceEffect(clip)) clip.intensity = 0.65;
+     let canceled = false,
+       frame = 0,
+@@ -429,6 +437,7 @@ export function TimelineEffectInspector({
+             />
+           </details>
+         ) : null}
++        {clip.effect === TITLE_EFFECT ? <TitleFields clip={clip} language={language} onChange={patch} /> : null}
+         {usesBeat || clip.effect === "shape-flash" ? <div className="beat-effect-fields">
+           {usesBeat ? <>
+             <label>{c.beatSource}
+@@ -474,7 +483,7 @@ export function TimelineEffectInspector({
+             />
+           </label>
+         ) : null}
+-        {["glitch", "halo", "beat-backdrop", "shape-flash", ...REFERENCE_FRAME_EFFECTS].includes(clip.effect) || isFaceEffect(clip) ? (
++        {["glitch", "halo", "beat-backdrop", "shape-flash", ...CINEMA_EFFECT_IDS, ...REFERENCE_FRAME_EFFECTS].includes(clip.effect) || isFaceEffect(clip) ? (
+           <label className="effect-color-field">
+             {c.color}
+             {keyButton("color", c.color)}
+diff --git a/src/components/Topbar.jsx b/src/components/Topbar.jsx
+index 053dfaf..c0161cb 100644
+--- a/src/components/Topbar.jsx
++++ b/src/components/Topbar.jsx
+@@ -28,7 +28,6 @@ import {
+   CaretDown,
+   CircleNotch,
+   Database,
+-  DiscordLogo,
+   FileArrowUp,
+   FilePlus,
+   FilmSlate,
+@@ -38,13 +37,11 @@ import {
+   MusicNotes,
+   Package,
+   GearSix,
+-  GithubLogo,
+   Pause,
+   Play,
+   ShieldCheck,
+   SlidersHorizontal,
+   X,
+-  XLogo,
+ } from "@phosphor-icons/react";
+ 
+ import { RATIO_OPTIONS } from "../config/editor.js";
+@@ -56,12 +53,6 @@ import { formatStorageBytes, inspectModelCache } from "../lib/modelCacheInspecti
+ import { ExportSettingsPanel } from "./ExportSettingsPanel.jsx";
+ import { IconButton, Popover } from "./ui.jsx";
+ 
+-const COMMUNITY_LINKS = Object.freeze({
+-  discord: "https://discord.gg/uq2uvUTBr",
+-  github: "https://github.com/MartinDelophy/ai-video-editor",
+-  x: "https://x.com/delophy37406",
+-});
+-
+ export function Topbar({
+   proxySource = "",
+   proxyPlaybackSrc = "",
+@@ -234,10 +225,10 @@ export function Topbar({
+       { key: "proxyExportHint", kind: "note" },
+     ] },
+     { id: "help", label: t("desktopHelp"), items: [
+-      { key: "desktopGuide", icon: BookOpen, href: "/how-it-works/", external: true },
++      { key: "desktopGuide", icon: BookOpen, href: "https://github.com/Damir-k1ng/Pirozhochek/blob/main/docs/editor.md", external: true },
+       item("desktopShortcuts", () => { setShowSettings(true); setShortcutRequest(value => value + 1); }),
+-      { key: "desktopFeedback", icon: Bug, href: "https://github.com/MartinDelophy/ai-video-editor/issues", external: true }, null,
+-      { key: "desktopAbout", icon: Info, href: "/features/", external: true },
++      { key: "desktopFeedback", icon: Bug, href: "https://github.com/Damir-k1ng/Pirozhochek/issues", external: true }, null,
++      { key: "desktopAbout", icon: Info, href: "https://github.com/Damir-k1ng/Pirozhochek/blob/main/docs/editor.md#лицензии", external: true },
+     ] },
+   ];
+   useEffect(() => {
+@@ -294,7 +285,7 @@ export function Topbar({
+                   }}>
+                     <div className="file-menu-heading">
+                       <span>{t("projectMenuHeading")}</span>
+-                      <small>Timeline Studio</small>
++                      <small>Pirozhochek</small>
+                     </div>
+                     <button role="menuitem" className="file-menu-action file-menu-new" type="button" onClick={() => { setShowFileMenu(false); handleNewProject(); }}>
+                       <span className="file-menu-icon"><FilePlus size={17} /></span>
+@@ -336,10 +327,8 @@ export function Topbar({
+                     </div>
+                     <div className="file-menu-divider" />
+                     <nav className="file-menu-resources" aria-label={t("resourceLinks")}>
+-                      <a href="/features/">{t("resourceFeatures")}</a>
+-                      <a href="/how-it-works/">{t("resourceGuide")}</a>
+-                      <a href="/faq/">{t("resourceFaq")}</a>
+-                      <a href="/privacy/">{t("resourcePrivacy")}</a>
++                      <a href="https://github.com/Damir-k1ng/Pirozhochek/blob/main/docs/editor.md" target="_blank" rel="noreferrer">{t("resourceGuide")}</a>
++                      <a href="https://github.com/MartinDelophy/ai-video-editor" target="_blank" rel="noreferrer">Timeline Studio · MIT</a>
+                     </nav>
+                   </div>
+                 </Popover>
+@@ -417,35 +406,6 @@ export function Topbar({
+ 
+       <div className="topbar-actions">
+         {hostService}
+-        <nav className="topbar-community-links" aria-label={t("communityLinks", "社区链接")}>
+-          <a
+-            href={COMMUNITY_LINKS.discord}
+-            target="_blank"
+-            rel="noreferrer"
+-            aria-label={t("discordCommunity", "Discord 社区")}
+-            title={t("discordCommunity", "Discord 社区")}
+-          >
+-            <DiscordLogo size={19} weight="fill" aria-hidden="true" />
+-          </a>
+-          <a
+-            href={COMMUNITY_LINKS.github}
+-            target="_blank"
+-            rel="noreferrer"
+-            aria-label={t("githubRepository", "GitHub 仓库")}
+-            title={t("githubRepository", "GitHub 仓库")}
+-          >
+-            <GithubLogo size={19} weight="fill" aria-hidden="true" />
+-          </a>
+-          <a
+-            href={COMMUNITY_LINKS.x}
+-            target="_blank"
+-            rel="noreferrer"
+-            aria-label={t("xProfile", "X 个人主页")}
+-            title={t("xProfile", "X 个人主页")}
+-          >
+-            <XLogo size={19} weight="fill" aria-hidden="true" />
+-          </a>
+-        </nav>
+         <button className="preview-button" type="button" title={`${t("shortcutPlayPause")} · Space`} onClick={(event) => { handlePlayToggle(); releasePointerActivatedFocus(event); }}>
+           {isPlaying ? <Pause size={16} weight="fill" /> : <Play size={16} weight="fill" />}
+           <span>{t("preview")}</span>
+@@ -537,7 +497,7 @@ export function Topbar({
+                 <section ref={shortcutGuideRef} tabIndex={-1} className="shortcut-guide" aria-labelledby="shortcut-guide-title">
+                   <div className="shortcut-guide-heading">
+                     <strong id="shortcut-guide-title">{t("keyboardShortcuts")}</strong>
+-                    <span>Timeline Studio</span>
++                    <span>Pirozhochek</span>
+                   </div>
+                   <p>{t("keyboardShortcutsHint")}</p>
+                   <dl>
+diff --git a/src/components/panels.jsx b/src/components/panels.jsx
+index d2b84f1..5f81907 100644
+--- a/src/components/panels.jsx
++++ b/src/components/panels.jsx
+@@ -92,9 +92,9 @@ export function LanguageIntro({ t, closing, onChoose }) {
+         </div>
+         <div className="language-intro-brand-row">
+           <div className="language-intro-heading">
+-            <img src="/icons/timeline-studio-icon.svg" alt="" />
++            <img src={`${import.meta.env.BASE_URL}icons/pirozhochek.svg`} alt="" />
+             <span>
+-              <strong>Timeline Studio</strong>
++              <strong>Pirozhochek</strong>
+               <small>{t("languageKicker")}</small>
+             </span>
+           </div>
+diff --git a/src/config/editor.js b/src/config/editor.js
+index c1f876d..e760ad6 100644
+--- a/src/config/editor.js
++++ b/src/config/editor.js
+@@ -1,3 +1,4 @@
++import { PIROZHOCHEK_FILTERS } from "../pirozhochek/filters.js";
+ import {
+   ClosedCaptioning,
+   ImageSquare,
+@@ -237,16 +238,17 @@ export const VOICES = [
+ ];
+ 
+ export const TOOL_RAIL = [
++  { id: "templates", label: "模板", icon: Layout },
+   { id: "media", label: "媒体", icon: ImageSquare },
+   { id: "caption", label: "字幕", icon: ClosedCaptioning },
+   { id: "smart", label: "智能", icon: Scan },
+   { id: "audio", label: "音频", icon: MusicNote },
+   { id: "effects", label: "画面处理", icon: MagicWand },
+   { id: "specialEffects", label: "特效", icon: Sparkle },
+-  { id: "templates", label: "模板", icon: Layout },
+   { id: "plugins", label: "插件", icon: PlugsConnected },
+   { id: "stickers", label: "贴纸", icon: Sticker },
+-];
++  // Лёгкая сборка идёт без нейросетей: разделы, которые на них держатся, скрыты.
++].filter((tool) => !(import.meta.env?.VITE_LITE && ["smart", "plugins"].includes(tool.id)));
+ 
+ export const RATIO_OPTIONS = [
+   { id: "16:9", label: "16:9", width: 1280, height: 720 },
+@@ -274,7 +276,7 @@ export const EFFECT_OPTIONS = [
+   { id: "effect-dream", name: "梦幻", css: "brightness(1.1) saturate(1.18) blur(0.2px)" },
+ ];
+ 
+-export const FILTER_OPTIONS = [...BASIC_FILTER_OPTIONS, ...EFFECT_OPTIONS];
++export const FILTER_OPTIONS = [BASIC_FILTER_OPTIONS[0], ...PIROZHOCHEK_FILTERS, ...BASIC_FILTER_OPTIONS.slice(1), ...EFFECT_OPTIONS];
+ export const VISUAL_STYLE_OPTIONS = FILTER_OPTIONS;
+ 
+ export const TRANSITIONS = [
+diff --git a/src/hooks/useEditorUiState.js b/src/hooks/useEditorUiState.js
+index 36352a6..7d88191 100644
+--- a/src/hooks/useEditorUiState.js
++++ b/src/hooks/useEditorUiState.js
+@@ -17,12 +17,12 @@ export function useEditorUiState() {
+   const [exporting, setExporting] = useState(false);
+   const [exportProgress, setExportProgress] = useState(0);
+   const [exportPhase, setExportPhase] = useState("");
+-  const [activeTool, setActiveTool] = useState("media");
++  const [activeTool, setActiveTool] = useState("templates");
+   const [mediaTab, setMediaTab] = useState("upload");
+   const [voiceTab, setVoiceTab] = useState("synthesis");
+   const [voiceFilter, setVoiceFilter] = useState("all");
+   const [showVoiceFilter, setShowVoiceFilter] = useState(false);
+-  const [ratioId, setRatioId] = useState("16:9");
++  const [ratioId, setRatioId] = useState("9:16");
+   const [showRatioMenu, setShowRatioMenu] = useState(false);
+   const [showSettings, setShowSettings] = useState(false);
+   const [showFileMenu, setShowFileMenu] = useState(false);
+diff --git a/src/i18n.js b/src/i18n.js
+index 7370e41..a3935f5 100644
+--- a/src/i18n.js
++++ b/src/i18n.js
+@@ -942,7 +942,7 @@ const MOBILE_DRAWER_COPY = {
+   pt: { mobilePanelView: "Vista do painel", mobileDrawerTools: "Ferramentas", properties: "Propriedades", mobileAddMedia: "Adicionar mídia", mobileAssetActions: "Adicionar mídia", mobileAssetSelected: "Mídia selecionada", mobileAssetChooseDestination: "Escolha onde adicionar", mobileAddToMainTrack: "Adicionar à faixa principal", mobileAddToVoice: "Adicionar à narração", mobileAddToMusic: "Adicionar à música" },
+   th: { mobilePanelView: "มุมมองแผง", mobileDrawerTools: "เครื่องมือ", properties: "คุณสมบัติ", mobileAddMedia: "เพิ่มสื่อ", mobileAssetActions: "เพิ่มสื่อ", mobileAssetSelected: "สื่อที่เลือก", mobileAssetChooseDestination: "เลือกตำแหน่งที่จะเพิ่ม", mobileAddToMainTrack: "เพิ่มไปยังแทร็กหลัก", mobileAddToVoice: "เพิ่มไปยังเสียงพากย์", mobileAddToMusic: "เพิ่มไปยังเพลง" },
+   vi: { mobilePanelView: "Chế độ xem bảng", mobileDrawerTools: "Công cụ", properties: "Thuộc tính", mobileAddMedia: "Thêm nội dung", mobileAssetActions: "Thêm nội dung", mobileAssetSelected: "Nội dung đã chọn", mobileAssetChooseDestination: "Chọn vị trí để thêm", mobileAddToMainTrack: "Thêm vào rãnh chính", mobileAddToVoice: "Thêm vào lồng tiếng", mobileAddToMusic: "Thêm vào nhạc" },
+-  ru: { mobilePanelView: "Вид панели", mobileDrawerTools: "Инструменты", properties: "Свойства", mobileAddMedia: "Добавить медиа", mobileAssetActions: "Добавить медиа", mobileAssetSelected: "Выбранный материал", mobileAssetChooseDestination: "Выберите, куда его добавить", mobileAddToMainTrack: "На основную дорожку", mobileAddToVoice: "В озвучку", mobileAddToMusic: "В музыку" },
++  ru: { mobilePanelView: "Вид панели", mobileDrawerTools: "Выбор", properties: "Свойства", mobileAddMedia: "Добавить медиа", mobileAssetActions: "Добавить медиа", mobileAssetSelected: "Выбранный материал", mobileAssetChooseDestination: "Выберите, куда его добавить", mobileAddToMainTrack: "На основную дорожку", mobileAddToVoice: "В озвучку", mobileAddToMusic: "В музыку" },
+ };
+ 
+ const MOBILE_CLIP_ACTION_COPY = {
+@@ -3756,7 +3756,9 @@ export function getStoredLanguage() {
+ 
+   try {
+     const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+-    return APP_LANGUAGES.some((language) => language.id === stored) ? stored : "";
++    if (APP_LANGUAGES.some((language) => language.id === stored)) return stored;
++    const [preferred] = (window.navigator.language || "ru").toLowerCase().split("-");
++    return APP_LANGUAGES.some((language) => language.id === preferred) ? preferred : "ru";
+   } catch {
+     return "";
+   }
+diff --git a/src/i18nCompletion.js b/src/i18nCompletion.js
+index 1ee504a..495a03d 100644
+--- a/src/i18nCompletion.js
++++ b/src/i18nCompletion.js
+@@ -3391,7 +3391,7 @@ export const I18N_COMPLETION_COPY = {
+     "actionGuide": "Призыв к действию",
+     "addCaption": "Добавить подпись",
+     "addClip": "Добавить клип",
+-    "addSegment": "Сегмент",
++    "addSegment": "Клип",
+     "addVisualBeforeExport": "Сначала добавьте визуальные медиа",
+     "aiVoice": "Голос ИИ",
+     "aiVoiceEntryDesc": "Написать сценарий, выбрать голос, сгенерировать звук",
+@@ -3662,7 +3662,7 @@ export const I18N_COMPLETION_COPY = {
+     "favoriteVoice": "Любимый голос",
+     "filterApplied": "Визуальный стиль обновлен.",
+     "filters": "Фильтры",
+-    "fit": "Подходит",
++    "fit": "По размеру",
+     "fitTimeline": "Соответствует временной шкале",
+     "focusPreviewHint": "Выберите элемент, чтобы переместить, изменить его размер или повернуть.",
+     "focusPreviewTitle": "Большой редактор холста",
+@@ -3681,7 +3681,7 @@ export const I18N_COMPLETION_COPY = {
+     "imageAiCaptionAdded": "На временную шкалу добавлена закадровая подпись AI.",
+     "imageAiCaptionFailed": "Не удалось создать закадровую подпись к изображению.",
+     "imageHidden": "Трек изображения скрыт",
+-    "imageTrack": "Визуализация",
++    "imageTrack": "Видео",
+     "inputScript": "Скрипт",
+     "instrumentalStemFile": "инструментальная",
+     "instrumentalStemPlaced": "В музыкальный трек добавлена инструментальная композиция.",
+@@ -3730,13 +3730,13 @@ export const I18N_COMPLETION_COPY = {
+     "overlayTrack": "Оверлей",
+     "pause": "Пауза",
+     "pictureInPicture": "Картинка в картинке",
+-    "play": "Играть",
++    "play": "Пуск",
+     "preparingExport": "Готовимся к экспорту",
+     "preview": "Предварительный просмотр",
+     "previewEmptySubtitle": "Временная шкала по умолчанию начинается пустой.",
+     "previewEmptyTitle": "Загрузите изображение или видео, чтобы начать редактирование.",
+     "productPoint": "Точка продукта",
+-    "projectTitle": "Проект искусственного озвучивания",
++    "projectTitle": "Новый проект",
+     "recordVoice": "Записать голос",
+     "recordedVoices": "Мои записи",
+     "recording": "Запись",
+@@ -3799,7 +3799,7 @@ export const I18N_COMPLETION_COPY = {
+     "remasterUseEnhanced": "Использовать расширенное видео",
+     "remasterVideoHint": "Сначала просмотрите текущий кадр, а затем превратите каждый кадр в новое видео, последовательно используемое при предварительном просмотре и экспорте.",
+     "remove": "Удалить",
+-    "removeSegment": "Сегмент",
++    "removeSegment": "Клип",
+     "resolutionFullHd": "Full HD",
+     "resolutionHd": "HD",
+     "resolutionQhd": "QHD",
+@@ -3818,7 +3818,7 @@ export const I18N_COMPLETION_COPY = {
+     "showCaptions": "Показать подписи",
+     "showCurrentCaption": "Показать подпись",
+     "showTrack": "Показать трек",
+-    "smart": "Умный",
++    "smart": "ИИ",
+     "smartAutoEdit": "Авторедактирование",
+     "smartAutoEditDescription": "Автоматически анализируйте медиа, настраивайте темп и создавайте первое редактирование здесь.",
+     "smartAutoEditHint": "Локальные субтитры",
+@@ -3960,13 +3960,13 @@ export const I18N_COMPLETION_COPY = {
+     "visualMaskResize": "Изменение размера маски",
+     "visualMaskRounded": "Округленный",
+     "visualOpacity": "Непрозрачность",
+-    "visualPanelTitle": "Визуализация",
++    "visualPanelTitle": "Видео",
+     "visualPositionX": "Горизонтальное положение",
+     "visualPositionY": "Вертикальное положение",
+     "visualRemovePropertyKeyframe": "Удалить ключевой кадр свойства",
+     "visualRotation": "Вращение",
+     "visualScale": "Масштаб",
+-    "visualSelectClip": "Выберите клип на дорожке Visuals.",
++    "visualSelectClip": "Выберите клип на дорожке «Видео».",
+     "visualSourceDuration": "Продолжительность источника",
+     "visualSpeed": "Скорость воспроизведения",
+     "visualSpeedImageHint": "Неподвижные изображения не имеют скорости воспроизведения. Вместо этого отрегулируйте продолжительность клипа.",
+diff --git a/src/i18nReferenceTemplates.js b/src/i18nReferenceTemplates.js
+index 04cd82b..699be5b 100644
+--- a/src/i18nReferenceTemplates.js
++++ b/src/i18nReferenceTemplates.js
+@@ -1,3 +1,5 @@
++import { cinemaCopy, cinemaTemplateCopy } from "./pirozhochek/copy.js";
++
+ const templateIds = ["seven-slat-intro", "film-orbit-beat", "ripple-mask-beat", "staggered-mask-beat"];
+ const effectIds = ["seven-slat-reveal", "film-orbit", "diagonal-fold", "ripple-mask", "step-mask", "shutter-mask"];
+ const names = {
+@@ -36,6 +38,7 @@ const measured = (language) => measuredTemplates[language] || measuredTemplates.
+ 
+ export function referenceEffectsCopy(language) {
+   return {
++    ...cinemaCopy(language).effects,
+     ...Object.fromEntries(effectIds.map((id, index) => [id, row(language)[4][index]])),
+     "beat-strip": measured(language)[2],
+     "memory-vortex": measured(language)[3],
+@@ -43,6 +46,8 @@ export function referenceEffectsCopy(language) {
+ }
+ 
+ export function referenceTemplateCopy(id, language) {
++  const cinema = cinemaTemplateCopy(id, language);
++  if (cinema) return cinema;
+   const values = row(language);
+   const index = templateIds.indexOf(id);
+   const measuredIndex = measuredIds.indexOf(id);
+diff --git a/src/lib/beatEffects.js b/src/lib/beatEffects.js
+index df1b398..5d5aec6 100644
+--- a/src/lib/beatEffects.js
++++ b/src/lib/beatEffects.js
+@@ -1,3 +1,4 @@
++import { CINEMA_EFFECT_IDS } from "../pirozhochek/cinemaEffects.js";
+ // Timeline seconds are the clock in both preview and export.
+ export const BEAT_EFFECT_IDS = Object.freeze(["beat-backdrop", "beat-zoom", "ink-print", "shape-flash"]);
+ export const FLASH_SHAPES = Object.freeze(["circle", "star", "line"]);
+@@ -32,7 +33,7 @@ export function resolveBeatAge(clip, time, markers = []) {
+ }
+ 
+ export function isCompositionEffect(clip) {
+-  return clip.effect === "beat-zoom" || clip.effect === "shape-flash";
++  return clip.effect === "beat-zoom" || clip.effect === "shape-flash" || CINEMA_EFFECT_IDS.includes(clip.effect);
+ }
+ 
+ // Rasterize a small antialiased dot stamp once per luminance and row parity.
+diff --git a/src/lib/effectCardPreview.js b/src/lib/effectCardPreview.js
+index 6340ed7..0e11f21 100644
+--- a/src/lib/effectCardPreview.js
++++ b/src/lib/effectCardPreview.js
+@@ -1,3 +1,4 @@
++import { CINEMA_EFFECT_IDS } from "../pirozhochek/cinemaEffects.js";
+ import { REFERENCE_FRAME_EFFECTS } from "./referenceTemplateEffects.js";
+ import { drawPreviewFrame } from "./media.js";
+ import {
+@@ -39,6 +40,9 @@ export function drawEffectCardPreview(canvas, image, clip, { live = false, time
+   if (clip.effect === "shape-flash") time = live ? time % 1.35 : clip.duration * 0.25;
+   const referenceEffect = REFERENCE_FRAME_EFFECTS.includes(clip.effect);
+   if (referenceEffect) time = live ? time % clip.duration : clip.duration * (clip.effect === "film-orbit" ? 0.58 : 0.64);
++  const cinemaEffect = CINEMA_EFFECT_IDS.includes(clip.effect);
++  // Короткий эффект повторяется с паузой, на обложке показан его характерный кадр.
++  if (cinemaEffect) time = live ? time % (clip.duration + 0.7) : clip.duration * (clip.effect === "pz-lens" ? 0.28 : 0.1);
+   const person = isFaceEffect(clip);
+   const makeup = clip.effect === "cat-face";
+   const sprite = person && !makeup && live ? getFaceAttachmentAsset(clip.effect, clip.color) : null;
+@@ -46,7 +50,7 @@ export function drawEffectCardPreview(canvas, image, clip, { live = false, time
+   drawPreviewFrame(context, image, canvas, {
+     fitMode: "cover",
+     captionsEnabled: false,
+-    effectClips: !person && (live || clip.effect === "ink-print" || clip.effect === "shape-flash" || referenceEffect) ? [clip] : [],
++    effectClips: !person && (live || clip.effect === "ink-print" || clip.effect === "shape-flash" || referenceEffect || cinemaEffect) ? [clip] : [],
+     timelineTime: time,
+   });
+   if (makeup) {
+diff --git a/src/lib/exportSettings.js b/src/lib/exportSettings.js
+index 03f796b..f2681f0 100644
+--- a/src/lib/exportSettings.js
++++ b/src/lib/exportSettings.js
+@@ -17,7 +17,7 @@ export const DEFAULT_EXPORT_SETTINGS = {
+   audio: "mix",
+   audioBitsPerSecond: 192_000,
+   captions: "burned",
+-  fileName: "ai-voiceover",
++  fileName: "pirozhochek",
+   range: "full",
+   rangeStart: 0,
+   rangeEnd: 10,
+diff --git a/src/lib/faceAttachmentAssets.js b/src/lib/faceAttachmentAssets.js
+index a818c8f..9155a66 100644
+--- a/src/lib/faceAttachmentAssets.js
++++ b/src/lib/faceAttachmentAssets.js
+@@ -1,3 +1,5 @@
++import { TITLE_EFFECT } from "../pirozhochek/cinemaEffects.js";
++import { ensureCinemaFonts } from "../pirozhochek/cinemaFonts.js";
+ const sources = {
+   "cat-ears": "/assets/effects/vfx/crystal-cat-ear.webp",
+   "devil-horns": "/assets/effects/vfx/crystal-devil-horn.webp",
+@@ -8,8 +10,9 @@ const images = new Map();
+ const loading = new Map();
+ const tinted = new Map();
+ export function ensureFaceAttachmentAssets(clips = []) {
+-  return Promise.all(
+-    [...new Set(clips.map((clip) => clip.effect).filter((kind) => sources[kind]))].map((kind) => {
++  const fonts = clips.some((clip) => clip.effect === TITLE_EFFECT || clip.effect === "pz-lens") ? ensureCinemaFonts() : null;
++  return Promise.all([fonts,
++    ...[...new Set(clips.map((clip) => clip.effect).filter((kind) => sources[kind]))].map((kind) => {
+       if (!loading.has(kind))
+         loading.set(
+           kind,
+@@ -46,7 +49,7 @@ export function ensureFaceAttachmentAssets(clips = []) {
+         );
+       return loading.get(kind);
+     }),
+-  );
++  ]);
+ }
+ export function getFaceAttachmentAsset(kind, color) {
+   const image = images.get(kind);
+diff --git a/src/lib/generatedMediaMetadata.js b/src/lib/generatedMediaMetadata.js
+index 985d9bd..50bba45 100644
+--- a/src/lib/generatedMediaMetadata.js
++++ b/src/lib/generatedMediaMetadata.js
+@@ -196,7 +196,7 @@ export function createGeneratedMediaMetadata({
+   createdAt = new Date().toISOString(),
+   generationType = "face-swap",
+   generator = "mobilefaceswap-224",
+-  toolName = "Timeline Studio",
++  toolName = "Pirozhochek",
+   disclosure = FACE_SWAP_DISCLOSURE,
+ } = {}) {
+   if (!contentId) throw new TypeError("contentId is required");
+@@ -227,7 +227,7 @@ export function createGeneratedExportMetadata({
+   return Object.freeze({
+     schemaVersion: "1.0",
+     generationType: generationTypes.length === 1 ? generationTypes[0] : "ai-composite",
+-    toolName: "Timeline Studio",
++    toolName: "Pirozhochek",
+     createdAt,
+     contentId,
+     generator: generators.length === 1 ? generators[0] : "timeline-studio-compositor",
+diff --git a/src/lib/media.js b/src/lib/media.js
+index 99bc74d..006d0ed 100644
+--- a/src/lib/media.js
++++ b/src/lib/media.js
+@@ -4,8 +4,6 @@ import { drawTrackedFaceAttachments } from "./faceAttachments.js";
+ import { normalizeSplitScreenRect } from "./previewAlignment.js";
+ import { composeRepairWithWebCodecs } from "./repairVideoComposition.js";
+ import { createRepairRangeEncoding } from "./repairRangeEncoding.js";
+-import ffmpegCoreURL from "@ffmpeg/core?url";
+-import ffmpegCoreWasmURL from "@ffmpeg/core/wasm?url";
+ import ffmpegClassWorkerURL from "@ffmpeg/ffmpeg/worker?worker&url";
+ 
+ import { AUDIO_RECORDING_FORMATS, EXPORT_RECORDING_FORMATS, FILTER_OPTIONS } from "../config/editor.js";
+@@ -664,6 +662,18 @@ export async function reverseAudioBlob(blob) {
+ }
+ 
+ export function downloadBlob(blob, filename) {
++  // На странице claude.ai обычная ссылка-скачивание запрещена, файл отдаёт сама площадка.
++  if (import.meta.env.VITE_LITE && window.claude?.use) {
++    window.claude
++      .use("downloads")
++      .then((downloads) => (downloads ? downloads.save({ filename, data: blob }) : saveWithLink(blob, filename)))
++      .catch((error) => console.warn("Файл не сохранён.", error));
++    return;
++  }
++  saveWithLink(blob, filename);
++}
++
++function saveWithLink(blob, filename) {
+   const url = URL.createObjectURL(blob);
+   const anchor = document.createElement("a");
+   anchor.href = url;
+@@ -2275,6 +2285,12 @@ export async function exportBrowserVideo({
+   }
+ }
+ 
++// Сборка FFmpeg идёт под GPL, поэтому в Pirozhochek её файлов нет. Запасной
++// путь скачивает их с npm-зеркала, когда браузер сам не справился с файлом.
++const FFMPEG_CORE = "https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm";
++const ffmpegCoreURL = `${FFMPEG_CORE}/ffmpeg-core.js`;
++const ffmpegCoreWasmURL = `${FFMPEG_CORE}/ffmpeg-core.wasm`;
++
+ async function getFfmpeg() {
+   if (!ffmpegLoadPromise) {
+     ffmpegLoadPromise = (async () => {
+diff --git a/src/lib/referenceTemplates.js b/src/lib/referenceTemplates.js
+index 31320aa..6272b8f 100644
+--- a/src/lib/referenceTemplates.js
++++ b/src/lib/referenceTemplates.js
+@@ -1,3 +1,4 @@
++import { prepareCinemaTemplate } from "../pirozhochek/prepareCinemaTemplate.js";
+ import { referenceEffectsCopy } from "../i18nReferenceTemplates.js";
+ import {
+   addMemoryVortex, addProjectedCardGroups, getMemoryVortexCuts, MEMORY_VORTEX_ID, MEMORY_VORTEX_LENGTH,
+@@ -66,6 +67,7 @@ function templateShot(assets, ids, index, duration) {
+ }
+ 
+ export async function prepareReferenceTemplate(template, selected, { bpm, language, label, signal, onProgress }) {
++  if (template.cinema) return prepareCinemaTemplate(template, selected, { label, signal });
+   const assets = await loadReferenceDemoAssets(template, selected, signal, label);
+   if (template.id !== MEMORY_VORTEX_ID) return { assets };
+   const { prepareMemoryVortexIntro } = await import("./memoryVortexIntro.js");
+diff --git a/src/lib/serviceWorker.js b/src/lib/serviceWorker.js
+index cec35cb..84c82e9 100644
+--- a/src/lib/serviceWorker.js
++++ b/src/lib/serviceWorker.js
+@@ -13,7 +13,7 @@ function waitForController() {
+ }
+ 
+ export function registerModelCacheServiceWorker() {
+-  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
++  if (typeof navigator === "undefined" || !("serviceWorker" in navigator) || import.meta.env?.VITE_LITE) {
+     return Promise.resolve(null);
+   }
+ 
+diff --git a/src/lib/templateCatalog.js b/src/lib/templateCatalog.js
+index be0f7c4..70aaee4 100644
+--- a/src/lib/templateCatalog.js
++++ b/src/lib/templateCatalog.js
+@@ -1,8 +1,10 @@
++import { CINEMA_TEMPLATES } from "../pirozhochek/cinemaTemplates.js";
+ import { REFERENCE_TEMPLATES } from "./referenceTemplates.js";
+ import { BEAT_MONTAGE_ID, MONTAGE_BPM, TEMPLATE_SLOTS, createBeatTemplate, getBeatTemplateDuration } from "./beatMontage.js";
+ import { CARD_ROTATION_ID, CARD_ROTATION_BPM, CARD_ROTATION_SLOTS, createCardRotationTemplate, getCardRotationDuration } from "./cardRotationTemplate.js";
+ 
+ export const TIMELINE_TEMPLATES = [
++  ...CINEMA_TEMPLATES,
+   {
+     id: BEAT_MONTAGE_ID,
+     slots: TEMPLATE_SLOTS,
+diff --git a/src/lib/templateComposition.js b/src/lib/templateComposition.js
+index d56e20c..5fa7f33 100644
+--- a/src/lib/templateComposition.js
++++ b/src/lib/templateComposition.js
+@@ -9,11 +9,11 @@ import { MEMORY_VORTEX_ID } from "./projectedBeatTemplates.js";
+ import { getMemoryVortexSoundEffects } from "./soundEffects.js";
+ import { getAvailableAudioLane } from "./timeline.js";
+ 
+-export function createTemplateComposition(template, { assets, bpm, intro, language, start, ratio, targetRatio, overlays, markers, builtInMusic, audioSegments = [], trackLocks, trackVisibility }) {
++export function createTemplateComposition(template, { assets, bpm, intro, cinema, language, start, ratio, targetRatio, overlays, markers, builtInMusic, audioSegments = [], trackLocks, trackVisibility }) {
+   const card = template.id === CARD_ROTATION_ID ? cardRotationCopy(language) : null;
+   const outputRatio = RATIO_OPTIONS.find((item) => item.id === targetRatio) || ratio;
+   const result = template.create({
+-    assets, bpm, start, intro, copy: card,
++    assets, bpm, start, intro, copy: card, ...cinema,
+     frameRatio: outputRatio.width / outputRatio.height,
+     firstLayer: Math.max(0, ...overlays.map((item) => item.layer || 0)) + 1,
+   });
+diff --git a/src/lib/timelineEffects.js b/src/lib/timelineEffects.js
+index 6e7ed3d..62d44df 100644
+--- a/src/lib/timelineEffects.js
++++ b/src/lib/timelineEffects.js
+@@ -1,3 +1,4 @@
++import { CINEMA_EFFECT_DEFAULTS, CINEMA_EFFECT_DURATIONS, CINEMA_EFFECT_IDS, drawCinemaEffect, normalizeTitleFields } from "../pirozhochek/cinemaEffects.js";
+ import { REFERENCE_FRAME_EFFECTS, drawReferenceFrameEffect } from "./referenceTemplateEffects.js";
+ import { BEAT_EFFECT_IDS, FLASH_SHAPES, normalizeBeatSettings, resolveBeatAge, isCompositionEffect, drawBeatEffect } from "./beatEffects.js";
+ import { resolveEffectParameters } from "./effectKeyframes.js";
+@@ -6,6 +7,7 @@ import { normalizeClickRippleEffect } from "./clickRippleEffect.js";
+ import { isFaceEffect } from "./faceEffectKinds.js";
+ 
+ export const TIMELINE_EFFECT_IDS = Object.freeze([
++  ...CINEMA_EFFECT_IDS,
+   "ripple",
+   "glitch",
+   "shake",
+@@ -45,6 +47,7 @@ export function normalizeEffectClips(items) {
+       ...(["beat-zoom", "beat-backdrop"].includes(item.effect) || (item.effect === "shake" && item.beat)
+         ? { beat: normalizeBeatSettings(item.beat) } : {}),
+       ...(item.effect === "shape-flash" ? { shape: FLASH_SHAPES.includes(item.shape) ? item.shape : "circle" } : {}),
++      ...normalizeTitleFields(item),
+       ripple: normalizeClickRippleEffect({ ...item.ripple, enabled: true }),
+     }));
+ }
+@@ -53,7 +56,7 @@ export function activeEffectClips(clips, time) {
+     (clip) => !clip.hidden && time >= clip.start && time < clip.start + clip.duration,
+   );
+ }
+-const EFFECT_DURATIONS = { "shape-flash": 0.62, "seven-slat-reveal": 6.13, "beat-strip": 2.4, "memory-vortex": 2.7 };
++const EFFECT_DURATIONS = { ...CINEMA_EFFECT_DURATIONS, "shape-flash": 0.62, "seven-slat-reveal": 6.13, "beat-strip": 2.4, "memory-vortex": 2.7 };
+ export const getDefaultEffectDuration = (effect) => EFFECT_DURATIONS[effect] ?? 3;
+ export function createEffectClip(effect, start, duration = getDefaultEffectDuration(effect)) {
+   return normalizeEffectClips([
+@@ -63,6 +66,7 @@ export function createEffectClip(effect, start, duration = getDefaultEffectDurat
+       duration,
+       id: crypto.randomUUID(),
+       intensity: effect !== "cat-face" && isFaceEffect({ effect }) ? (0.86 - 0.7) / 0.6 : 0.5,
++      ...CINEMA_EFFECT_DEFAULTS[effect],
+       ...(effect === "seven-slat-reveal" ? { color: "#f3fbff", intensity: 0.9 }
+       : effect === "film-orbit" ? { color: "#f463ca", intensity: 0.88 }
+       : effect === "beat-strip" ? { color: "#83e8af", intensity: 0.72 }
+@@ -103,7 +107,9 @@ export function drawTimelineEffects(ctx, canvas, clips, time, drawRipple, { comp
+       amount = clip.intensity;
+     if (isFaceEffect(clip) || isCompositionEffect(clip) !== composition) continue;
+     ctx.save();
+-    if (BEAT_EFFECT_IDS.includes(clip.effect))
++    if (CINEMA_EFFECT_IDS.includes(clip.effect))
++      drawCinemaEffect(ctx, canvas, clip, time, copyFrame, scrubbing);
++    else if (BEAT_EFFECT_IDS.includes(clip.effect))
+       drawBeatEffect(ctx, canvas, clip, time, markers, copyFrame, scrubbing);
+     else if (REFERENCE_FRAME_EFFECTS.includes(clip.effect))
+       drawReferenceFrameEffect(ctx, canvas, clip, time, copyFrame, scrubbing, referenceSource);
+diff --git a/src/main.jsx b/src/main.jsx
+index 7552869..2d848a4 100644
+--- a/src/main.jsx
++++ b/src/main.jsx
+@@ -5,9 +5,11 @@ import { registerModelCacheServiceWorker } from "./lib/serviceWorker.js";
+ import { connectHostSession } from "./lib/hostSession.js";
+ import { getStoredLanguage } from "./i18n.js";
+ import { hostText } from "./i18nHost.js";
++import { ensureCinemaFonts } from "./pirozhochek/cinemaFonts.js";
+ import "./styles.css";
+ 
+ registerModelCacheServiceWorker();
++void ensureCinemaFonts();
+ 
+ const rootElement = document.getElementById("root");
+ void connectHostSession().then((hostSession) => {
+diff --git a/vite.config.mjs b/vite.config.mjs
+index d9d3805..ae155b8 100644
+--- a/vite.config.mjs
++++ b/vite.config.mjs
+@@ -2,17 +2,33 @@ import { defineConfig } from "vite";
+ import react from "@vitejs/plugin-react";
+ import { resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
+-import { agentDiscoveryLinkHeader, agentDiscoveryPlugin } from "./scripts/agent-discovery.mjs";
++
++// Pirozhochek. Лёгкая сборка: без тяжёлых нейросетей, работает из любой папки и по любому адресу.
++const lite = process.env.PIROZHOCHEK_LITE === "1";
++
++// В лёгкой сборке пути вида /assets/… становятся относительными.
++function relativeAssets() {
++  return {
++    name: "pirozhochek-relative-assets",
++    enforce: "pre",
++    transform(code, id) {
++      if (!lite || !id.startsWith(resolve(projectRoot, "src")) || !/\.jsx?($|\?)/.test(id)) return null;
++      const root = id.includes("/workers/") ? "../" : "./";
++      return { code: code.replace(/(["'`])\/(assets|vendor)\//g, `$1${root}$2/`), map: null };
++    },
++  };
++}
+ 
+ const projectRoot = fileURLToPath(new URL(".", import.meta.url));
+ const isolationHeaders = {
+   "Cross-Origin-Opener-Policy": "same-origin",
+   "Cross-Origin-Embedder-Policy": "require-corp",
+   "Cross-Origin-Resource-Policy": "same-origin",
+-  Link: agentDiscoveryLinkHeader,
+ };
+ 
+ export default defineConfig({
++  base: lite ? "./" : "/",
++  define: { "import.meta.env.VITE_LITE": JSON.stringify(lite ? "1" : "") },
+   build: {
+     rollupOptions: {
+       input: {
+@@ -40,6 +56,7 @@ export default defineConfig({
+     include: ["react", "react-dom/client"],
+   },
+   worker: {
++    plugins: () => [relativeAssets()],
+     format: "es",
+   },
+   server: {
+@@ -53,5 +70,5 @@ export default defineConfig({
+   preview: {
+     headers: isolationHeaders,
+   },
+-  plugins: [agentDiscoveryPlugin(), react()],
++  plugins: [relativeAssets(), react()],
+ });

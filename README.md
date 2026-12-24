@@ -78,11 +78,22 @@ bin/pirozhochek reel видео.mp4 --title "Заголовок" --cta "Подп
 | `transcribe` | Текст речи с секундами |
 | `check`, `frames`, `probe` | Проверка ролика, стоп-кадры, сведения о файле |
 | `edl` | Склейки для DaVinci Resolve и Premiere |
+| `editor` | Видеоредактор с шаблонами в браузере |
 | `tools` | Список и установка внешних инструментов |
 | `connect` | Подключение к Claude Code, Codex и Higgsfield |
 | `doctor` | Что установлено и чего не хватает |
 
 Все настройки: `bin/pirozhochek reel --help`.
+
+## Видеоредактор с шаблонами
+
+![Редактор Pirozhochek: шаблоны слева, ролик в центре, дорожки внизу](docs/editor.jpg)
+
+```bash
+bin/pirozhochek editor
+```
+
+Откроется редактор в браузере. Выберите шаблон, загрузите сразу все фото и видео: программа найдёт в них лучшие моменты, расставит по ритму и соберёт ролик. Дальше правьте каждый клип, титр, фильтр и эффект на дорожках и сохраняйте MP4. Файлы остаются на вашем компьютере. Подробнее: [docs/editor.md](docs/editor.md).
 
 ## Внешние инструменты
 
@@ -154,6 +165,8 @@ bin/pirozhochek reel видео.mp4 --title "Заголовок" --cta "Подп
 ## Благодарности
 
 Основа скилла: материалы открытого мастер-класса Higgsfield по созданию ИИ-фильмов.
+
+Видеоредактор собран на основе [Timeline Studio](https://github.com/MartinDelophy/ai-video-editor) (MIT, © 2026 MartinDelophy).
 
 Идеи нарезки на Shorts, переходов, рассказа под озвучку и цепочек для генерации подсказаны проектом [Open-Higgsfield](https://github.com/synvia-corp/Open-Higgsfield) (MIT, © 2026 Synvia Corp). Код здесь свой.
 
