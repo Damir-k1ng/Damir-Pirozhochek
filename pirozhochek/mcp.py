@@ -17,6 +17,8 @@ WAIT = 25  # столько секунд ждём результат, прежд
 INSTRUCTIONS = """Pirozhochek монтирует вертикальные ролики из файлов на компьютере пользователя.
 Порядок: probe → frames (посмотри картинку) → transcribe (прочитай речь) → plan_reel → render_reel → check_video → frames готового ролика.
 Речь сначала прочитай целиком: реши, какие дубли и оговорки вырезать (cut), исправь ошибки распознавания (replace), предложи заголовок из слов автора.
+Длинное видео на несколько роликов: transcribe → выбери сильные моменты → plan_shorts → render_reel со списком plans.
+Рассказ из фото и видео с озвучкой: plan_reel с voiceover, титры возьмутся из озвучки.
 Долгие задачи возвращают job_id: вызывай job_status, пока status не станет done.
 Исходники не изменяются. Не выдумывай речь, цифры и отзывы, которых нет в записи."""
 
@@ -33,6 +35,17 @@ def d(kind, text, **extra):
 
 SPEECH = {"lang": d(S, "Язык речи: ru, kk, en… или auto. По умолчанию ru"),
           "engine": d(S, "auto (faster-whisper) или whisperx, если он установлен", enum=["auto", "whisperx"])}
+STYLE = {"cta": d(S, "Призыв в конце, например «Подпишись @ник»"),
+         "format": d(S, "9:16 (по умолчанию), 4:5, 1:1 или 16:9", enum=list(plan.FORMATS)),
+         "fit": d(S, "auto, crop (обрезать края) или blur (весь кадр, размытый фон)", enum=["auto", "crop", "blur"]),
+         "focus": {"type": "array", "items": N, "minItems": 2, "maxItems": 2, "description": "Где лицо в кадре, доли [x, y] от 0 до 1. Для crop"},
+         "zoom": d(N, "Укрупнение кадра, от 1"), "speed": d(N, "Скорость видео от 0.25 до 4"),
+         "pause": d(N, "Паузы длиннее стольких секунд вырезать. По умолчанию 0.45"),
+         "cut_pauses": d(B, "Вырезать паузы. По умолчанию да"), "captions": d(B, "Титры по словам. По умолчанию да"),
+         "replace": {"type": "object", "additionalProperties": S, "description": "Исправления распознавания: {\"дисмл\": \"DSML\"}"},
+         "music": d(S, "Файл музыки, под речью она станет тише"), "logo": d(S, "Картинка логотипа, лучше png с прозрачным фоном"),
+         "logo_position": d(S, "Угол логотипа. По умолчанию top-right", enum=list(render.CORNERS)),
+         "lut": d(S, "Фильтр: reels-clean, teal-orange, warm-film или путь к .cube")}
 OUT_DIR = d(S, "Папка для результатов. По умолчанию montage рядом с исходником")
 
 TOOLS = {
@@ -44,19 +57,25 @@ TOOLS = {
     "transcribe": ("Распознать речь с временем каждого слова. Возвращает текст с секундами",
                    schema(["file"], file=d(S, "Путь к видео или звуку"), out_dir=OUT_DIR, **SPEECH), False),
     "plan_reel": ("Составить план монтажа: паузы вырезаны, титры готовы. Файл плана JSON можно править перед render_reel",
-                  schema(["files"], files={"type": "array", "items": S, "minItems": 1, "description": "Видео по порядку или одна папка"},
-                         out_dir=OUT_DIR, cut=d(S, "Что вырезать, секунды исходника: «0-3.5, 41-44». Только для одного файла"),
+                  schema(["files"], files={"type": "array", "items": S, "minItems": 1, "description": "Видео и фото по порядку или одна папка"},
+                         out_dir=OUT_DIR, title=d(S, "Заголовок в первые 3 секунды"),
+                         cut=d(S, "Что вырезать, секунды исходника: «0-3.5, 41-44». Только для одного файла"),
                          keep=d(S, "Оставить только эти отрезки. Только для одного файла"),
-                         pause=d(N, "Паузы длиннее стольких секунд вырезать. По умолчанию 0.45"),
-                         cut_pauses=d(B, "Вырезать паузы. По умолчанию да"), captions=d(B, "Титры по словам. По умолчанию да"),
-                         replace={"type": "object", "additionalProperties": S, "description": "Исправления распознавания: {\"дисмл\": \"DSML\"}"},
-                         title=d(S, "Заголовок в первые 3 секунды"), cta=d(S, "Призыв в конце, например «Подпишись @ник»"),
-                         fit=d(S, "auto, crop (обрезать до 9:16) или blur (весь кадр, размытый фон)", enum=["auto", "crop", "blur"]),
-                         focus={"type": "array", "items": N, "minItems": 2, "maxItems": 2, "description": "Где лицо в кадре, доли [x, y] от 0 до 1. Для crop"},
-                         zoom=d(N, "Укрупнение кадра, от 1"), music=d(S, "Файл музыки, под речью она станет тише"),
-                         lut=d(S, "Фильтр: reels-clean, teal-orange, warm-film или путь к .cube"), **SPEECH), False),
-    "render_reel": ("Собрать ролик 1080x1920 по плану: титры, цвет, музыка, громкость −14 LUFS",
-                    schema(["plan"], plan=d(S, "Путь к файлу плана"), draft=d(B, "Быстрый черновик")), False),
+                         transition=d(S, "Переход между клипами. По умолчанию none, встык", enum=list(render.TRANSITIONS)),
+                         transition_seconds=d(N, "Длина перехода. По умолчанию 0.4"),
+                         voiceover=d(S, "Файл озвучки: титры берутся из неё, звук видео становится тихим фоном"),
+                         original_volume=d(N, "Громкость звука видео под озвучкой, от 0 до 1. По умолчанию 0.15"),
+                         photos=d(B, "Брать из папки и фото, если в ней есть видео"),
+                         photo_seconds=d(N, "Сколько держать каждое фото. По умолчанию 3 с или поровну на всю озвучку"), **STYLE, **SPEECH), False),
+    "plan_shorts": ("Нарезать длинное видео с речью на несколько роликов. Моменты выбираешь ты по тексту transcribe, границы сами встают на начало и конец фразы",
+                    schema(["file", "moments"], file=d(S, "Путь к длинному видео"),
+                           moments={"type": "array", "minItems": 1, "maxItems": 20, "description": "Моменты от 5 до 180 секунд, без пересечений",
+                                    "items": schema(["start", "end"], start=d(N, "Начало, секунды исходника"), end=d(N, "Конец"),
+                                                    title=d(S, "Заголовок ролика из слов автора"))},
+                           out_dir=OUT_DIR, **STYLE, **SPEECH), False),
+    "render_reel": ("Собрать ролик по плану: титры, цвет, музыка, громкость −14 LUFS. Для нескольких роликов передай plans",
+                    schema([], plan=d(S, "Путь к файлу плана"), plans={"type": "array", "items": S, "minItems": 1, "description": "Несколько планов подряд"},
+                           draft=d(B, "Быстрый черновик")), False),
     "check_video": ("Проверить готовый ролик: формат, громкость, чёрные кадры, цвет кожи относительно исходника",
                     schema(["file"], file=d(S, "Готовый ролик"), source=d(S, "Исходник для сравнения цвета кожи")), True),
     "export_edl": ("Сохранить склейки плана в EDL, чтобы продолжить в DaVinci Resolve или Premiere",
@@ -125,13 +144,28 @@ def call(name, a):
             if opts.get("music"):
                 opts["music"] = full(opts["music"])
             path, p = plan.make(a["files"], log=log, **opts)
-            return {"plan": path, **plan.summary(p), "text": "\n".join(plan.text_of(c["words"]) for c in p["clips"])}
+            return {"plan": path, **plan.summary(p), "text": "\n".join(plan.text_of(x["words"]) for x in ([p["voiceover"]] if p["voiceover"] else p["clips"]) if x["words"])}
+        return in_background(work)
+    if name == "plan_shorts":
+        def work(log):
+            opts = {k: v for k, v in a.items() if k not in ("file", "moments")}
+            if opts.get("music"):
+                opts["music"] = full(opts["music"])
+            return {"shorts": [{"plan": path, **m, **plan.summary(p)}
+                               for path, p, m in plan.shorts(a["file"], a["moments"], log=log, **opts)]}
         return in_background(work)
     if name == "render_reel":
+        paths = a.get("plans") or ([a["plan"]] if "plan" in a else [])
+        if not paths or ("plan" in a and "plans" in a):
+            raise media.UserError("укажите plan или plans")
+
         def work(log):
-            p = plan.check(media.read_json(full(a["plan"])))
-            out = render.render(p, a.get("draft", False), log)
-            return {"file": out, "check": check.check(out, p["clips"][0]["file"])}
+            done = []
+            for n, path in enumerate(paths, 1):
+                p = plan.check(media.read_json(full(path)))
+                out = render.render(p, a.get("draft", False), lambda text, n=n: log(f"Ролик {n} из {len(paths)}. {text}"))
+                done.append({"file": out, "check": check.check(out, *plan.face_source(p))})
+            return done[0] if "plan" in a else {"files": done}
         return in_background(work)
     if name == "export_edl":
         path = full(a["plan"])
