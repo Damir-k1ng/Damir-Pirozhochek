@@ -1,7 +1,7 @@
 {
   "name": "pirozhochek",
-  "version": "2.1.0",
-  "description": "Монтажная программа для Claude Code и Codex: сырое видео → готовый Reels с титрами, плюс методика съёмки ИИ-видео, шрифты, фильтры и шаблон Remotion.",
+  "version": "2.3.0",
+  "description": "AI video editor for Claude Code and Codex: turns raw footage into finished Reels, Shorts and TikTok videos with word-by-word subtitles, silence removal, 9:16 crop, music and loudness. Includes an MCP server and an AI film production skill. Монтаж видео: сырая съёмка → готовый Reels с титрами, методика съёмки ИИ-видео.",
   "author": {
     "name": "Damir Kabdulla",
     "url": "https://github.com/Damir-k1ng"
@@ -10,14 +10,29 @@
   "repository": "https://github.com/Damir-k1ng/Pirozhochek",
   "license": "MIT",
   "keywords": [
-    "video",
+    "ai video",
+    "ai video editor",
+    "video editing",
+    "video editor",
+    "ai film production",
     "reels",
-    "montage",
-    "ffmpeg",
-    "mcp",
+    "shorts",
+    "tiktok",
     "subtitles",
+    "captions",
+    "silence removal",
+    "ffmpeg",
     "remotion",
-    "russian"
+    "whisper",
+    "mcp",
+    "mcp server",
+    "claude code",
+    "codex",
+    "agent skills",
+    "russian",
+    "видеомонтаж",
+    "монтаж",
+    "субтитры"
   ],
   "mcpServers": {
     "pirozhochek": {

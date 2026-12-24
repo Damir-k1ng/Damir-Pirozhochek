@@ -3,19 +3,22 @@
 """Титры по словам в формате ASS: активное слово подсвечивается, строка всегда помещается в кадр."""
 from .media import UserError
 
+# такие слова не оставляем последними на экране: «агенты у | агента была» → «агенты | у агента была»
+HANGING = set("а и но в во на у к ко с со о об от до из за по под над при для не ни the a an to of in on at and or for".split())
 CHAR = 0.54  # средняя ширина заглавной буквы в долях кегля libass
 
 
 def on_timeline(clips, fps):
     """Переносит слова из времени исходника во время готового ролика. Вырезанные слова пропадают."""
-    out, base = [], 0.0
+    out = []
     for c in clips:
+        base, speed = c["at"] / fps, c.get("speed", 1)
         for a, b in c["frames"]:
             a, b = a / fps, b / fps
             for w in c.get("words", []):
                 if a <= (w["a"] + w["b"]) / 2 < b:
-                    out.append({"t": w["t"], "a": base + max(w["a"], a) - a, "b": base + min(w["b"], b) - a})
-            base += b - a
+                    out.append({"t": w["t"], "a": base + (max(w["a"], a) - a) / speed, "b": base + (min(w["b"], b) - a) / speed})
+            base += (b - a) / speed
     return sorted(out, key=lambda w: w["a"])
 
 
@@ -28,7 +31,10 @@ def groups(words, per=3, chars=22):
                 and w["a"] - g[-1]["b"] < 0.6 and g[-1]["t"][-1:] not in ".!?…"):
             g.append(w)
         else:
-            out.append([w])
+            if g and len(g) > 1 and g[-1]["t"].lower() in HANGING and w["a"] - g[-1]["b"] < 0.6 and len(w["t"]) < chars - 3:
+                out.append([g.pop(), w])
+            else:
+                out.append([w])
     return out
 
 
@@ -72,9 +78,9 @@ def wrap(text, size, width, lines=3):
 def build(plan, words, total):
     """Текст ASS-файла или None, если рисовать нечего."""
     W, H = plan["size"]
-    k = W / 1080
+    k = min(W, H) / 1080
     c = plan["captions"]
-    size, width = c["size"] * k, W * 0.80
+    size, width = c["size"] * k, min(W * 0.80, 1100 * k)
     events = []
 
     def add(layer, a, b, style, text):
@@ -107,7 +113,7 @@ def build(plan, words, total):
     for text, a, b in ((plan["title"], 0, min(plan["title_seconds"], total)),
                        (plan["cta"], max(0, total - plan["cta_seconds"]), total)):
         if text:
-            rows, fs = wrap(text, 76 * k, W * 0.76)
+            rows, fs = wrap(text, 76 * k, min(W * 0.76, 1100 * k))
             add(2, a, b, "Box", f"{{\\fs{fs}\\fad(120,120)}}" + "\\N".join(rows))
     if not events:
         return None

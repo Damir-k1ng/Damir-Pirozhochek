@@ -36,17 +36,30 @@ def style_args(p):
     p.add_argument("--lut", help="цветовой фильтр: reels-clean, teal-orange, warm-film или файл .cube")
     p.add_argument("--fit", default="auto", choices=["auto", "crop", "blur"], help="crop обрезает кадр до 9:16, blur размывает фон")
     p.add_argument("--focus", help="где лицо в кадре: 0.5,0.4 (доли ширины и высоты)")
+    p.add_argument("--format", default="9:16", choices=list(plan.FORMATS), help="9:16 для Reels и Shorts, 4:5 и 1:1 для ленты, 16:9 для YouTube")
+    p.add_argument("--speed", type=float, default=1.0, help="скорость видео от 0.25 до 4")
+    p.add_argument("--transition", choices=list(render.TRANSITIONS), help="переход между клипами, по умолчанию встык")
+    p.add_argument("--transition-seconds", type=float, help="длина перехода, секунды (0.4)")
+    p.add_argument("--logo", help="картинка логотипа, лучше png с прозрачным фоном")
+    p.add_argument("--logo-position", default="top-right", choices=list(render.CORNERS))
     p.add_argument("--zoom", type=float, default=1.0, help="укрупнить кадр, например 1.3")
     p.add_argument("--font", help="шрифт титров, по умолчанию Montserrat ExtraBold")
     p.add_argument("--accent", help="цвет активного слова, например #FFD60A")
     p.add_argument("--no-captions", action="store_true", help="без титров и распознавания речи")
     p.add_argument("--no-cut", action="store_true", help="не вырезать паузы")
     p.add_argument("--pause", type=float, default=0.45, help="вырезать паузы длиннее, секунды (0.45)")
-    p.add_argument("--cut", default="", help="вырезать отрезки: 0-3.5,41-44")
-    p.add_argument("--keep", default="", help="оставить только отрезки: 10-25,40-52")
     p.add_argument("--fix", action="append", default=[], metavar="БЫЛО=СТАЛО", help="исправить слово в титрах")
     p.add_argument("--no-credit", action="store_true", help="не писать автора программы в свойства файла")
     p.add_argument("--out-dir", help="папка результатов, по умолчанию montage рядом с видео")
+
+
+def story_args(p):
+    p.add_argument("--voiceover", help="файл озвучки: титры берутся из неё, звук видео становится тихим фоном")
+    p.add_argument("--original-volume", type=float, help="громкость звука видео под озвучкой, от 0 до 1 (0.15)")
+    p.add_argument("--photos", action="store_true", help="брать из папки и фото, если в ней есть видео")
+    p.add_argument("--photo-seconds", type=float, help="сколько держать каждое фото: 3 с или поровну на всю озвучку")
+    p.add_argument("--cut", action="append", default=[], help="вырезать отрезки: 0-3.5,41-44")
+    p.add_argument("--keep", action="append", default=[], help="оставить только отрезки: 10-25,40-52")
 
 
 def speech_args(p):
@@ -55,7 +68,8 @@ def speech_args(p):
     p.add_argument("--engine", default="auto", choices=["auto", "whisperx"])
 
 
-def make_plan(a, log):
+def look(a):
+    """Общие настройки ролика из аргументов."""
     fixes = {}
     for f in a.fix:
         old, eq, new = f.partition("=")
@@ -69,11 +83,25 @@ def make_plan(a, log):
         except ValueError:
             raise media.UserError("--focus нужен в виде 0.5,0.4")
         focus = [x, y]
-    look = {k: v for k, v in (("font", a.font), ("accent", a.accent)) if v}
-    music = os.path.abspath(os.path.expanduser(a.music)) if a.music else None
-    return plan.make(a.files, a.out_dir, a.cut, a.keep, a.pause, not a.no_cut, not a.no_captions, a.lang, a.model, a.engine,
-                     fixes, a.fit, focus, a.zoom, log, title=a.title, cta=a.cta, music=music, lut=a.lut,
-                     captions_style=look or None, credit=False if a.no_credit else None)
+    text = {k: v for k, v in (("font", a.font), ("accent", a.accent)) if v}
+    return {"out_dir": a.out_dir, "pause": a.pause, "cut_pauses": not a.no_cut, "captions": not a.no_captions, "lang": a.lang,
+            "model": a.model, "engine": a.engine, "replace": fixes, "fit": a.fit, "focus": focus, "zoom": a.zoom,
+            "format": a.format, "speed": a.speed, "logo": a.logo, "logo_position": a.logo_position,
+            "transition": a.transition, "transition_seconds": a.transition_seconds, "title": a.title, "cta": a.cta,
+            "music": os.path.abspath(os.path.expanduser(a.music)) if a.music else None, "lut": a.lut,
+            "captions_style": text or None, "credit": False if a.no_credit else None}
+
+
+def moments_of(items):
+    """«1:05-1:40=Заголовок» → {"start": 65, "end": 100, "title": "Заголовок"}"""
+    out = []
+    for item in items:
+        span, _, title = item.partition("=")
+        ranges = plan.parse_ranges(span)
+        if len(ranges) != 1:
+            raise media.UserError(f"момент «{item}» нужен в виде 1:05-1:40=Заголовок")
+        out.append({"start": ranges[0][0], "end": ranges[0][1], "title": title})
+    return out
 
 
 def parser():
@@ -89,9 +117,17 @@ def parser():
         q = add(name, text)
         q.add_argument("files", nargs="+", help="видео по порядку или папка с видео")
         style_args(q)
+        story_args(q)
         speech_args(q)
         if name == "reel":
             q.add_argument("--draft", action="store_true", help="быстрый черновик")
+    q = add("shorts", "нарезать длинное видео на несколько роликов")
+    q.add_argument("file")
+    q.add_argument("--moment", action="append", default=[], metavar="ОТРЕЗОК=ЗАГОЛОВОК",
+                   help="момент вида 1:05-1:40=Заголовок, можно несколько. Без него покажу текст речи с секундами")
+    style_args(q)
+    speech_args(q)
+    q.add_argument("--draft", action="store_true", help="быстрый черновик")
     q = add("render", "собрать ролик по готовому плану")
     q.add_argument("plan")
     q.add_argument("--draft", action="store_true")
@@ -148,7 +184,7 @@ def finish(path, draft, log):
     p = plan.check(media.read_json(path))
     out = render.render(p, draft, log)
     print(f"\nГотово: {out}")
-    r = check.check(out, p["clips"][0]["file"])
+    r = check.check(out, *plan.face_source(p))
     report(r)
     return 0 if r["ok"] else 2
 
@@ -174,11 +210,22 @@ def run(a):
     elif a.cmd == "setup":
         speech.setup(log)
     elif a.cmd in ("reel", "plan"):
-        path, p = make_plan(a, log)
+        path, p = plan.make(a.files, cut=",".join(a.cut), keep=",".join(a.keep), photos=a.photos, photo_seconds=a.photo_seconds, log=log,
+                            voiceover=a.voiceover, original_volume=a.original_volume, **look(a))
         s = plan.summary(p)
+        if "warning" in s:
+            log("Внимание: " + s["warning"])
         print(f"План: {path}\n{s['source_seconds']} с → {s['result_seconds']} с, кусков: {s['pieces']}, слов в титрах: {s['words']}")
         if a.cmd == "reel":
             return finish(path, a.draft, log)
+    elif a.cmd == "shorts":
+        if not a.moment:
+            path = os.path.abspath(a.file)
+            words, _ = plan.words_for(path, plan.workdir([path], a.out_dir), a.lang, a.model, a.engine, log)
+            print(plan.text_of(words) + "\n\nВыберите моменты и запустите ещё раз: --moment \"1:05-1:40=Заголовок\" --moment …")
+            return 0
+        made = plan.shorts(a.file, moments_of(a.moment), log=log, **look(a))
+        return max([finish(path, a.draft, log) for path, _, _ in made])
     elif a.cmd == "render":
         return finish(a.plan, a.draft, log)
     elif a.cmd == "transcribe":

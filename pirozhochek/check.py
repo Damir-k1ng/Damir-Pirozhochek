@@ -7,6 +7,7 @@ import os
 import re
 
 from .media import UserError, ffmpeg, probe
+from .plan import FORMATS
 
 
 def frames(path, count=12, out=None, start=0.0, end=None, cols=4, width=270):
@@ -28,10 +29,20 @@ def frames(path, count=12, out=None, start=0.0, end=None, cols=4, width=270):
     return out, times
 
 
-def skin(path, count=10):
-    """Средний тон кожи (Cb, Cr) и яркость по пикселям телесного цвета. None, если кожи в кадре мало."""
-    d = max(probe(path)["duration"], 0.1)
-    raw, _ = ffmpeg("-i", path, "-an", "-vf", f"fps={count / d:.6f},scale=96:96,format=yuv444p", "-f", "rawvideo", "-")
+def skin(path, spans=None, count=10):
+    """Средний тон кожи (Cb, Cr) и яркость по пикселям телесного цвета. None, если кожи в кадре мало.
+
+    spans: отрезки, которые вошли в ролик. Берём отдельные кадры, чтобы не читать часовой исходник целиком."""
+    spans = spans or [[0, probe(path)["duration"]]]
+    step, raw = sum(b - a for a, b in spans) / count, b""
+    for i in range(count):
+        at = step * (i + 0.5)
+        for a, b in spans:
+            if at < b - a:
+                break
+            at -= b - a
+        raw += ffmpeg("-ss", f"{a + at:.3f}", "-i", path, "-an", "-frames:v", "1", "-vf", "scale=96:96,format=yuv444p",
+                      "-f", "rawvideo", "-")[0]
     n = 96 * 96
     acc, total = [0, 0, 0], 0
     for i in range(0, len(raw) - 3 * n + 1, 3 * n):
@@ -44,8 +55,8 @@ def skin(path, count=10):
     return [round(x / total, 1) for x in acc] if total > n * count * 0.02 else None
 
 
-def check(path, source=None):
-    """Возвращает {"ok", "problems", "notes", "facts"}."""
+def check(path, source=None, spans=None):
+    """Проверяет ролик, цвет кожи сравнивает с исходником (только с отрезками spans, если они заданы). Возвращает {"ok", "problems", "notes", "facts"}."""
     info = probe(path)
     v, a = info["video"], info["audio"]
     if not v:
@@ -53,8 +64,10 @@ def check(path, source=None):
     bad, notes = [], []
     facts = {"size": f"{v['width']}x{v['height']}", "fps": v["fps"], "seconds": round(info["duration"], 2),
              "video": v["codec"], "audio": a and a["codec"], "mb": round(os.path.getsize(path) / 1e6, 1)}
-    if (v["width"], v["height"]) != (1080, 1920):
+    if [v["width"], v["height"]] not in list(FORMATS.values()):
         bad.append(f"размер {facts['size']}, для Reels нужен 1080x1920")
+    elif v["height"] < 1920:
+        notes.append(f"размер {facts['size']}: подходит для ленты и YouTube, для Reels и Shorts нужен 1080x1920")
     if v["codec"] != "h264" or v["pix_fmt"] != "yuv420p":
         bad.append(f"видео {v['codec']}/{v['pix_fmt']}, надёжнее H.264 yuv420p")
     if not 23 <= v["fps"] <= 61:
@@ -85,7 +98,7 @@ def check(path, source=None):
     else:
         notes.append("нет звуковой дорожки")
     if source:
-        was, now = skin(source), skin(path)
+        was, now = skin(source, spans), skin(path)
         if was and now:
             facts["skin_before_after"] = [was, now]
             if now[2] - was[2] > 4:

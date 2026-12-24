@@ -126,6 +126,102 @@ class Montage(unittest.TestCase):
         self.assertAlmostEqual(info["duration"], sum(b - a for c in p["clips"] for a, b in c["keep"]), delta=0.12)
         self.assertTrue(info["audio"])
 
+    def story(self, photos=2):
+        """Папка с фото, озвучка и логотип."""
+        d = tempfile.mkdtemp(dir=self.tmp.name)
+        for i in range(photos):
+            ff("-f", "lavfi", "-i", f"color={('red', 'blue')[i % 2]}:s=300x400", "-frames:v", "1", os.path.join(d, f"{i}.png"))
+        voice, logo = os.path.join(self.tmp.name, "voice.wav"), os.path.join(self.tmp.name, "logo.png")
+        ff("-f", "lavfi", "-i", "sine=f=500:d=4", voice)
+        ff("-f", "lavfi", "-i", "color=white:s=100x100", "-frames:v", "1", logo)
+        return d, voice, logo
+
+    def test_photos_voiceover_logo_and_transition(self):
+        d, voice, logo = self.story()
+        words = [{"t": "Привет", "a": 0.5, "b": 1.5}]
+        _, p = self.make([d], words=words, voiceover=voice, logo=logo, transition="fade", format="1:1")
+        self.assertEqual(p["size"], [1080, 1080])
+        self.assertEqual([c["motion"] for c in p["clips"]], ["in", "left"])
+        self.assertAlmostEqual(p["clips"][0]["seconds"], 2.4)  # фото делят озвучку поровну
+        p["clips"][0]["seconds"], p["clips"][1]["seconds"] = 2.0, 2.8
+        out = self.render(p)
+        self.assertAlmostEqual(media.probe(out)["duration"], 4.4, delta=0.07)
+        rgb = read(["-i", out, "-f", "rawvideo", "-pix_fmt", "rgb24"], np.uint8).reshape(-1, 320, 180, 3)
+        self.assertGreater(rgb[15, 100, 40, 0], 180)   # сначала красное фото
+        self.assertGreater(rgb[-15, 100, 40, 2], 180)  # потом синее
+        middle = rgb[54, 100, 40]                      # на переходе видны оба
+        self.assertTrue(middle[0] > 40 and middle[2] > 40, middle)
+        self.assertGreater(rgb[15, 25:40, 150:165].min(), 180)  # логотип в правом верхнем углу
+        self.assertGreater(rgb[25, 200:260, :, 1].max(), 150)  # жёлтые титры взяты из озвучки
+        sound = read(["-i", out, "-ac", "1", "-ar", "8000", "-f", "f32le"], np.float32)
+        self.assertEqual(np.abs(np.fft.rfft(sound[8000:16000])).argmax(), 500)
+
+    def test_transition_keeps_sound_in_sync(self):
+        """На каждой секунде после переходов частота звука соответствует яркости кадра."""
+        _, p = self.make([self.talk], cut_pauses=False)
+        one = p["clips"][0]
+        p["clips"] = [{**one, "keep": [[0, 1.9]]}, {**one, "keep": [[4, 5.8]]}]
+        out = self.render(p, punch=1.0, transition="dissolve", transition_seconds=0.5)
+        self.assertAlmostEqual(media.probe(out)["duration"], 3.2, delta=0.07)
+        gray = planes(out)[:, 0]
+        sound = read(["-i", out, "-ac", "1", "-ar", "8000", "-f", "f32le"], np.float32)
+        for t in (0.5, 2.0, 2.8):
+            src = t if t < 1.4 else t - 1.4 + 4
+            self.assertAlmostEqual((gray[int(t * 30)] - 16) / 30, src, delta=0.08)
+            hz = np.abs(np.fft.rfft(sound[int(t * 8000):int(t * 8000) + 800])).argmax() * 10
+            self.assertAlmostEqual(hz, 200 + 100 * int(src), delta=10)
+
+    def test_speed_and_volume(self):
+        _, p = self.make([self.talk], cut_pauses=False, speed=2.0)
+        out = self.render(p, punch=1.0)
+        self.assertAlmostEqual(media.probe(out)["duration"], 3.0, delta=0.07)
+        self.assertAlmostEqual((planes(out)[60, 0] - 16) / 30, 4.0, delta=0.12)
+        p["clips"][0]["volume"] = 0
+        sound = read(["-i", self.render(p), "-ac", "1", "-f", "f32le"], np.float32)
+        self.assertLess(np.abs(sound).max(), 0.001)
+        with open(render.edl(p, os.path.join(self.tmp.name, "s.edl")), encoding="utf-8") as f:
+            self.assertIn("M2   AX       060.0", f.read())
+
+    def test_phone_photo_is_not_stretched(self):
+        """Вертикальное фото с телефона хранится боком: поворот должен учитываться."""
+        path = os.path.join(self.tmp.name, "phone.jpg")
+        ff("-f", "lavfi", "-i", "testsrc=s=400x300", "-frames:v", "1", path)
+        with open(path, "rb") as f:
+            raw = f.read()
+        exif = b"Exif\0\0II*\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0"
+        with open(path, "wb") as f:
+            f.write(raw[:2] + b"\xff\xe1" + (len(exif) + 2).to_bytes(2, "big") + exif + raw[2:])
+        v = media.probe(path)["video"]
+        self.assertEqual((v["width"], v["height"]), (300, 400))
+
+    def test_shorts_snap_to_phrases(self):
+        words = [{"t": t, "a": a, "b": b} for t, a, b in
+                 (("Раз", 0.1, 0.6), ("два.", 0.7, 1.4), ("Три", 1.6, 2.4), ("четыре.", 2.5, 5.2), ("Пять", 5.4, 5.8))]
+        snapped = plan.snap([{"start": 0.5, "end": 4.9, "title": " Счёт "}], words, 6)
+        self.assertEqual((snapped[0]["start"], snapped[0]["end"], snapped[0]["title"]), (0.0, 5.45, "Счёт"))
+        with mock.patch.object(speech, "transcribe", return_value=words):
+            made = plan.shorts(self.talk, [{"start": 0.5, "end": 4.9, "title": "Счёт"}], self.tmp.name, log=quiet, cut_pauses=False)
+        _, p, _ = made[0]
+        self.assertEqual(p["title"], "Счёт")
+        self.assertTrue(p["output"].endswith("видео 1_short-01_reels.mp4"))
+        for bad, text in (([{"start": 0, "end": 2}], "от 5 до"), ([{"start": 0}], "нужны start"),
+                          ([{"start": 0, "end": 60}, {"start": 30, "end": 90}], "пересекаются")):
+            with self.subTest(text), self.assertRaisesRegex(media.UserError, text):
+                plan.snap(bad, [], 100)
+
+    def test_skin_is_measured_only_in_used_part(self):
+        path = os.path.join(self.tmp.name, "skin.mp4")
+        ff("-f", "lavfi", "-i", "color=blue:s=192x108:r=30:d=3", "-f", "lavfi", "-i", "color=0xE0A080:s=192x108:r=30:d=3",
+           "-filter_complex", "concat=n=2:v=1:a=0", "-pix_fmt", "yuv420p", path)
+        self.assertIsNone(check.skin(path, [[0, 2.5]]))
+        self.assertGreater(check.skin(path, [[3.2, 4], [5, 5.8]])[2], 140)
+
+    def test_photos_in_folder_with_video(self):
+        d, _, _ = self.story(1)
+        ff("-i", self.mute, "-c", "copy", os.path.join(d, "1.mp4"))
+        self.assertEqual(len(media.find_videos([d])), 1)
+        self.assertEqual(len(media.find_videos([d], photos=True)), 2)
+
     def test_silent_video_and_blur(self):
         _, p = self.make([self.mute], fit="blur", zoom=1.4)
         self.assertEqual(media.probe(self.render(p))["video"]["height"], 320)
@@ -172,6 +268,11 @@ class Parts(unittest.TestCase):
         words = [{"t": "Привет", "a": 0, "b": 1, "s": 0}, {"t": "Продолжение", "a": 5, "b": 6, "s": 1}, {"t": "следует...", "a": 6, "b": 7, "s": 1}]
         self.assertEqual([w["t"] for w in speech.clean(words)], ["Привет"])
 
+    def test_preposition_does_not_hang(self):
+        words = [{"t": t, "a": i, "b": i + 0.9} for i, t in enumerate("работали агенты у агента была задачка".split())]
+        self.assertEqual([" ".join(w["t"] for w in g) for g in captions.groups(words)],
+                         ["работали агенты", "у агента была", "задачка"])
+
     def test_long_word_fits(self):
         rows, size = captions.wrap("ДОСТОПРИМЕЧАТЕЛЬНОСТЬ", 100, 864, 2)
         self.assertEqual(len(rows), 1)
@@ -215,7 +316,8 @@ class Server(unittest.TestCase):
                           {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
                           tool(3, "probe", file=video), tool(4, "frames", file=video, count=4),
                           tool(5, "probe", file="нет"), tool(6, "probe", wrong=1), tool(7, "nope"),
-                          tool(8, "plan_reel", files=[video], captions=False), {"jsonrpc": "2.0", "id": 9, "method": "x"})
+                          tool(8, "plan_reel", files=[video], captions=False), {"jsonrpc": "2.0", "id": 9, "method": "x"},
+                          tool(10, "render_reel"), tool(11, "plan_shorts", file=video, moments=[{"start": 0, "end": 1}]))
         self.assertEqual(r[1]["result"]["protocolVersion"], "2025-06-18")
         self.assertEqual({t["name"] for t in r[2]["result"]["tools"]}, set(mcp.TOOLS))
         self.assertEqual(json.loads(r[3]["result"]["content"][0]["text"])["video"]["width"], 180)
@@ -224,6 +326,8 @@ class Server(unittest.TestCase):
         self.assertEqual(r[7]["error"]["code"], -32602)
         self.assertEqual(json.loads(r[8]["result"]["content"][0]["text"])["status"], "done")
         self.assertEqual(r[9]["error"]["code"], -32601)
+        self.assertIn("plan или plans", r[10]["result"]["content"][0]["text"])
+        self.assertIn("нет звука", r[11]["result"]["content"][0]["text"])
 
 
 class Editor(unittest.TestCase):
