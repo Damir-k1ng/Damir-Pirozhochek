@@ -1,6 +1,6 @@
 # Каталог видео-скиллов
 
-Десять открытых проектов, которые дополняют `ai-film-production`. Мы не копируем их код в репозиторий: у каждого своя лицензия, а OpenMontage распространяется под AGPL-3.0. Здесь ссылки, назначение и маршрутизация. Поставить их локально можно одной командой: `bash scripts/install-video-skills.sh` (клонирует в `vendor/`, папка не коммитится).
+Одиннадцать открытых проектов, которые дополняют `ai-film-production`. Мы не копируем их код в репозиторий: у каждого своя лицензия, а OpenMontage распространяется под AGPL-3.0. Здесь ссылки, назначение и маршрутизация. Поставить их локально можно одной командой: `bash scripts/install-video-skills.sh` (клонирует в `vendor/`, папка не коммитится).
 
 Девять инструментов, которые ставятся прямо из программы (`pirozhochek tools install имя`), перечислены в [README](../README.md#внешние-инструменты).
 
@@ -16,6 +16,7 @@
 | 8 | [nexu-io/openmotion](https://github.com/nexu-io/openmotion) | Моушн-графика: плашки, счётчики, анимированный текст | Apache-2.0 | `git clone` |
 | 9 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | Покадровый разбор референса: планы, монтаж, ритм | Apache-2.0 | `git clone` |
 | 10 | [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) | 41 инструмент FFmpeg: тишина, 9:16, субтитры с караоке, громкость, проверка под платформу | MIT, без ключей | `npx ffmpeg-skill setup` |
+| 11 | [synvia-corp/Open-Higgsfield](https://github.com/synvia-corp/Open-Higgsfield) | Веб-студия генерации: больше 240 моделей картинок, видео, голоса и музыки в одном окне | MIT, нужен платный ключ VideoRouter, OpenRouter или Vercel | см. ниже |
 
 ## Какой инструмент брать
 
@@ -29,7 +30,20 @@
 | Финальная сборка по сценарию | наш `assemble.py` или `remotion-reels` из `skills/ai-film-production` |
 | Промо или лонч продукта | video-shotcraft, brag |
 | Ролик целиком из промпта | OpenMontage + генерации по SKILL.md |
+| Генерация разными моделями с оплатой по своему ключу | Open-Higgsfield, затем монтаж в `pirozhochek` |
 | Стиль и цвет | lemo-opuscar как библиотека референсов, LUT через assemble.py |
 | Проверка под Instagram/TikTok | ffmpeg-skill `check.py --platform` |
 
-Лицензии проверены 23.12.2026. Права на каждый проект принадлежат его авторам.
+## Open-Higgsfield рядом с Pirozhochek
+
+Он создаёт картинки, видео и голос, Pirozhochek монтирует. С компанией Higgsfield проект не связан. Установите и запустите его по [инструкции авторов](https://github.com/synvia-corp/Open-Higgsfield#command-line-and-mcp-for-developers-and-ai-assistants), затем подключите к агенту:
+
+```bash
+claude mcp add open-higgsfield -- python3 /полный/путь/Open-Higgsfield/oh.py mcp
+```
+
+- Каждая генерация списывает деньги с вашего ключа. Предел одного запуска задаёт переменная `OH_MAX_COST_USD`, по умолчанию 5 долларов.
+- Приложение должно быть запущено, пока работает агент. Файлы и промпты уходят в выбранный сервис.
+- Замену лица и копию голоса делайте только с согласия человека.
+
+Лицензии проверены 23.12.2026, Open-Higgsfield 24.12.2026. Права на каждый проект принадлежат его авторам.

@@ -10,6 +10,7 @@ import subprocess
 PACKAGE = os.path.dirname(os.path.abspath(__file__))
 HOME = os.environ.get("PIROZHOCHEK_HOME") or os.path.join(os.path.expanduser("~"), ".pirozhochek")
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".mts"}
+PHOTO_EXT = {".jpg", ".jpeg", ".png", ".webp"}
 HDR = {"arib-std-b67", "smpte2084"}
 
 
@@ -70,14 +71,17 @@ def matrix(space, w, h):
 def probe(path):
     if not os.path.isfile(path):
         raise UserError(f"нет файла {path}")
-    out, _ = run([need("ffprobe"), "-v", "error", "-show_streams", "-show_format", "-of", "json", path])
+    out, _ = run([need("ffprobe"), "-v", "error", "-show_streams", "-show_format", *(["-show_frames"] if is_photo(path) else []),
+                  "-of", "json", path])
     d = json.loads(out)
+    # поворот фотографии с телефона записан не в потоке, а в самом кадре
+    turned = [x for f in d.get("frames", [])[:1] for x in f.get("side_data_list", [])]
     info = {"file": os.path.abspath(path), "duration": float(d.get("format", {}).get("duration") or 0),
             "video": None, "audio": None, "comment": d.get("format", {}).get("tags", {}).get("comment", "")}
     for s in d.get("streams", []):
         if s["codec_type"] == "video" and not info["video"] and not s.get("disposition", {}).get("attached_pic"):
             w, h = s["width"], s["height"]
-            turn = next((abs(int(float(x["rotation"]))) for x in s.get("side_data_list", []) if "rotation" in x), 0)
+            turn = next((abs(int(float(x["rotation"]))) for x in s.get("side_data_list", []) + turned if "rotation" in x), 0)
             if turn % 180 == 90:
                 w, h = h, w
             num, den = (s.get("avg_frame_rate") or "0/1").split("/")
@@ -90,22 +94,31 @@ def probe(path):
     return info
 
 
-def find_videos(paths):
-    """Файлы и папки превращает в список видео. Папку читает по порядку имён (2 раньше 10)."""
+def is_photo(path):
+    return os.path.splitext(path)[1].lower() in PHOTO_EXT
+
+
+def find_videos(paths, photos=False):
+    """Файлы и папки превращает в список видео и фото. Папку читает по порядку имён (2 раньше 10).
+
+    Фото из папки берёт, если об этом попросили или видео в ней нет: рядом с роликом часто лежит обложка."""
     def natural(name):
         return [(0, int(x), "") if x.isdigit() else (1, 0, x.lower()) for x in re.split(r"(\d+)", name) if x]
     files = []
     for p in paths:
         p = os.path.abspath(os.path.expanduser(p))
         if os.path.isdir(p):
-            files += [os.path.join(p, n) for n in sorted(os.listdir(p), key=natural)
-                      if os.path.splitext(n)[1].lower() in VIDEO_EXT and not n.startswith(".")]
+            names = [n for n in sorted(os.listdir(p), key=natural) if not n.startswith(".")]
+            films = [n for n in names if os.path.splitext(n)[1].lower() in VIDEO_EXT]
+            files += [os.path.join(p, n) for n in names if n in films or (is_photo(n) and (photos or not films))]
+        elif os.path.splitext(p)[1].lower() in (".heic", ".heif"):
+            raise UserError(f"формат HEIC не поддерживается: сохраните {os.path.basename(p)} как JPEG")
         elif os.path.isfile(p):
             files.append(p)
         else:
             raise UserError(f"нет файла или папки {p}")
     if not files:
-        raise UserError("не нашёл ни одного видео (mp4, mov, m4v, mkv, webm, avi, mts)")
+        raise UserError("не нашёл ни видео (mp4, mov, m4v, mkv, webm, avi, mts), ни фото (jpg, png, webp)")
     return files
 
 

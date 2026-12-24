@@ -10,13 +10,15 @@
 
 - Вырезает паузы и лишние дубли, звук и картинка не расходятся.
 - Ставит титры по словам с подсветкой, понимает русский и другие языки.
-- Делает кадр 9:16, добавляет заголовок, призыв, музыку и цвет, выравнивает громкость до −14 LUFS.
+- Нарезает длинное видео на Shorts: моменты выбирает ваш агент, отдельный ключ не нужен.
+- Собирает рассказ из фото и видео с озвучкой: фото движутся, титры ставятся по голосу.
+- Делает кадр 9:16, 4:5, 1:1 или 16:9, добавляет переходы, логотип, заголовок, призыв, музыку и цвет, выравнивает громкость до −14 LUFS.
 - Проверяет готовый файл перед публикацией.
 - Работает на вашем компьютере, без ключей и подписок. Видео никуда не отправляется.
 
 ## In English
 
-**Pirozhochek is an open-source AI video editor for Claude Code and Codex.** Put raw footage in a folder, tell the agent what you want in plain language, and get a finished Reel, Short or TikTok: silence removed, word-by-word subtitles, 9:16 framing, title, music and loudness set. It runs on your computer and needs no API keys. It also includes an MCP server and `ai-film-production`, a skill for making realistic AI films.
+**Pirozhochek is an open-source AI video editor for Claude Code and Codex.** Put raw footage in a folder, tell the agent what you want in plain language, and get a finished Reel, Short or TikTok: silence removed, word-by-word subtitles, 9:16 framing, title, music and loudness set. It also cuts long videos into Shorts and turns photos with a voice-over into a captioned story. It runs on your computer and needs no API keys. It also includes an MCP server and `ai-film-production`, a skill for making realistic AI films.
 
 You need Python 3.9+ and [ffmpeg](https://ffmpeg.org/download.html). In Claude Code:
 
@@ -47,6 +49,12 @@ codex plugin add pirozhochek@pirozhochek
 
 > Смонтируй Reels из видео в этой папке: убери паузы и оговорки, поставь титры, в начале заголовок, в конце призыв подписаться на @ник.
 
+Ещё можно так:
+
+> Нарежь этот подкаст на 5 Shorts с самыми сильными мыслями.
+
+> Собери рассказ из фото в этой папке под озвучку voice.m4a, логотип logo.png.
+
 При первом запуске агент предложит установить распознавание речи (около 300 МБ и модель на 1,6 ГБ). Другие агенты, Windows и связка с Higgsfield: [docs/connect.md](docs/connect.md).
 
 ## Без агента, из терминала
@@ -64,6 +72,7 @@ bin/pirozhochek reel видео.mp4 --title "Заголовок" --cta "Подп
 | Команда | Что делает |
 |---|---|
 | `reel` | Всё сразу: паузы, титры, 9:16, громкость, проверка |
+| `shorts` | Несколько роликов из длинного видео |
 | `plan`, `render` | То же в два шага, между ними можно править план |
 | `transcribe` | Текст речи с секундами |
 | `check`, `frames`, `probe` | Проверка ролика, стоп-кадры, сведения о файле |
@@ -86,7 +95,7 @@ bin/pirozhochek reel видео.mp4 --title "Заголовок" --cta "Подп
 | `auto-editor` | [auto-editor](https://github.com/WyattBlue/auto-editor) | Вырезает тишину, выгружает проект в монтажные программы | uv |
 | `video-shotcraft` | [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | Промо и раскадровка | Node.js |
 | `whisperx` | [WhisperX](https://github.com/m-bain/whisperX) | Точное время каждого слова | uv, около 7 ГБ места |
-| `autoclip` | [AutoClip](https://github.com/zhouxiaoka/autoclip) | Нарезает Shorts из длинных роликов | Ключ языковой модели |
+| `autoclip` | [AutoClip](https://github.com/zhouxiaoka/autoclip) | Нарезает Shorts и держит в кадре лицо идущего человека | Ключ языковой модели |
 | `ffmpeg-skill` | [FFmpeg Skill](https://github.com/kajisho5/ffmpeg-skill) | Техническая рутина ffmpeg | ffmpeg |
 | `davinci` | [DaVinci Resolve MCP](https://github.com/samuelgursky/davinci-resolve-mcp) | Управляет DaVinci Resolve из агента | Resolve Studio 18.5+, в бесплатной версии возможности ограничены |
 
@@ -111,6 +120,8 @@ bin/pirozhochek reel видео.mp4 --title "Заголовок" --cta "Подп
 | 6. Проверка дубля | Integrity → Logic → Cinema, 6 признаков «нейросетевого» кадра, таблица «симптом → причина → правка», экономия кредитов |
 | 7. Монтаж и сдача | Точки склейки, ритм, общий LUT, 6 стадий завершения, чек-лист перед экспортом |
 | Формат: рекламный Reels | Структура UGC-рекламы по секундам, монтаж под бит, пословные титры, punch-in, переходы, CTA и пэкшот, рецепты ffmpeg |
+
+Отдельно: [фразы для камеры и готовые цепочки](skills/ai-film-production/references/camera-and-recipes.md) для товара, еды, недвижимости, одежды и рассказа за кадром.
 
 Плюс готовые шаблоны: список планов, лист непрерывности, бриф для промпта и разбор сцены по планам.
 
@@ -142,6 +153,8 @@ bin/pirozhochek reel видео.mp4 --title "Заголовок" --cta "Подп
 ## Благодарности
 
 Основа скилла: материалы открытого мастер-класса Higgsfield по созданию ИИ-фильмов.
+
+Идеи нарезки на Shorts, переходов, рассказа под озвучку и цепочек для генерации подсказаны проектом [Open-Higgsfield](https://github.com/synvia-corp/Open-Higgsfield) (MIT, © 2026 Synvia Corp). Код здесь свой.
 
 ## Вклад
 

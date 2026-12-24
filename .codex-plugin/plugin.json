@@ -1,6 +1,6 @@
 {
   "name": "pirozhochek",
-  "version": "2.0.1",
+  "version": "2.2.0",
   "description": "AI video editor for Claude Code and Codex: turns raw footage into finished Reels, Shorts and TikTok videos with word-by-word subtitles, silence removal, 9:16 crop, music and loudness. Includes an MCP server and an AI film production skill. Монтаж видео: сырая съёмка → готовый Reels с титрами, методика съёмки ИИ-видео.",
   "author": {
     "name": "Damir Kabdulla",
