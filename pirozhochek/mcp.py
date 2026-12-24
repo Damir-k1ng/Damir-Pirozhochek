@@ -37,7 +37,7 @@ SPEECH = {"lang": d(S, "Язык речи: ru, kk, en… или auto. По ум�
           "engine": d(S, "auto (faster-whisper) или whisperx, если он установлен", enum=["auto", "whisperx"])}
 STYLE = {"cta": d(S, "Призыв в конце, например «Подпишись @ник»"),
          "format": d(S, "9:16 (по умолчанию), 4:5, 1:1 или 16:9", enum=list(plan.FORMATS)),
-         "fit": d(S, "auto, crop (обрезать края) или blur (весь кадр, размытый фон)", enum=["auto", "crop", "blur"]),
+         "fit": d(S, "auto (сама находит говорящего и убирает чёрные поля), crop (обрезать края) или blur (весь кадр, размытый фон)", enum=["auto", "crop", "blur"]),
          "focus": {"type": "array", "items": N, "minItems": 2, "maxItems": 2, "description": "Где лицо в кадре, доли [x, y] от 0 до 1. Для crop"},
          "zoom": d(N, "Укрупнение кадра, от 1"), "speed": d(N, "Скорость видео от 0.25 до 4"),
          "pause": d(N, "Паузы длиннее стольких секунд вырезать. По умолчанию 0.45"),
@@ -45,6 +45,7 @@ STYLE = {"cta": d(S, "Призыв в конце, например «Подпи�
          "replace": {"type": "object", "additionalProperties": S, "description": "Исправления распознавания: {\"дисмл\": \"DSML\"}"},
          "music": d(S, "Файл музыки, под речью она станет тише"), "logo": d(S, "Картинка логотипа, лучше png с прозрачным фоном"),
          "logo_position": d(S, "Угол логотипа. По умолчанию top-right", enum=list(render.CORNERS)),
+         "white_balance": d(B, "Убрать цветной оттенок с белых поверхностей, кожа почти не меняется. Когда белое в кадре сиреневое, синее или жёлтое"),
          "lut": d(S, "Фильтр: reels-clean, teal-orange, warm-film или путь к .cube")}
 OUT_DIR = d(S, "Папка для результатов. По умолчанию montage рядом с исходником")
 

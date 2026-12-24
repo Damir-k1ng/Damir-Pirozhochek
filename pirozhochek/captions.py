@@ -28,7 +28,8 @@ def groups(words, per=3, chars=22):
     for w in words:
         g = out[-1] if out else None
         if (g and len(g) < per and len(" ".join(x["t"] for x in g)) + 1 + len(w["t"]) <= chars
-                and w["a"] - g[-1]["b"] < 0.6 and g[-1]["t"][-1:] not in ".!?…"):
+                and w["a"] - g[-1]["b"] < 0.6 and g[-1]["t"][-1:] not in ".!?…"
+                and not (g[-1]["t"][-1:] in ",;:" and (len(g) > 1 or g[-1]["b"] - g[0]["a"] > 0.5))):
             g.append(w)
         else:
             if g and len(g) > 1 and g[-1]["t"].lower() in HANGING and w["a"] - g[-1]["b"] < 0.6 and len(w["t"]) < chars - 3:
