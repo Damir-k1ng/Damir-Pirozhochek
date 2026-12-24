@@ -6,7 +6,7 @@ import os
 import re
 import tempfile
 
-from . import REPO_URL, __author__, captions
+from . import REPO_URL, __author__, captions, frame
 from .media import UserError, assets_dir, esc_path, ffmpeg, free_name, has_filter, probe
 
 RATE = 48000
@@ -68,10 +68,22 @@ def photo_move(kind, frames, fps, size):
     return f"zoompan=z='{z}':x='{x}':y='(ih-ih/zoom)/2':d=1:s={size[0]}x{size[1]}:fps={fps}"
 
 
+def cropped(crop):
+    """Фильтр, который оставляет часть исходника: [x, y, ширина, высота] в долях."""
+    if not crop:
+        return ""
+    x, y, w, h = crop
+    return f"crop=trunc(iw*{w}/2)*2:trunc(ih*{h}/2)*2:trunc(iw*{x}/2)*2:trunc(ih*{y}/2)*2,"
+
+
 def fit_chain(c, info, size):
     """Приводит кадр к размеру ролика: crop обрезает края, blur оставляет всё и размывает фон."""
     W, H = size
-    v = info["video"]
+    v, cut = info["video"], cropped(c.get("crop"))
+    if cut:
+        v = {**v, "width": int(v["width"] * c["crop"][2] / 2) * 2, "height": int(v["height"] * c["crop"][3] / 2) * 2}
+    # растянутую картинку слегка подчёркиваем, иначе лицо выглядит мыльным
+    sharp = ",unsharp=5:5:0.6:5:5:0" if min(W / v["width"], H / v["height"]) > 1.3 else ""
     mode = c.get("fit", "auto")
     if mode == "auto":
         a, b = v["width"] / v["height"], W / H
@@ -82,16 +94,16 @@ def fit_chain(c, info, size):
     zoom = max(1.0, float(c.get("zoom") or 1))
     if mode == "crop":
         Z = [round(x * zoom / 2) * 2 for x in (W, H)]
-        return (f"scale={Z[0]}:{Z[1]}:force_original_aspect_ratio=increase:flags=lanczos{color},"
-                f"crop={W}:{H}:x='min(max(iw*{fx}-ow/2,0),iw-ow)':y='min(max(ih*{fy}-oh/2,0),ih-oh)'")
+        return (f"{cut}scale={Z[0]}:{Z[1]}:force_original_aspect_ratio=increase:flags=lanczos{color},"
+                f"crop={W}:{H}:x='min(max(iw*{fx}-ow/2,0),iw-ow)':y='min(max(ih*{fy}-oh/2,0),ih-oh)'{sharp}")
     n = c["n"]
     k = min(W / v["width"], H / v["height"]) * zoom
     fw, fh = (round(v[s] * k / 2) * 2 for s in ("width", "height"))
     sw, sh = W // 8 * 2, H // 8 * 2
-    return (f"split[f{n}][g{n}];[g{n}]scale={sw}:{sh}:force_original_aspect_ratio=increase{color},crop={sw}:{sh},"
-            f"gblur=sigma=14,eq=brightness=-0.08,scale={W}:{H}[b{n}];"
+    return (f"{cut}split[f{n}][g{n}];[g{n}]scale={sw}:{sh}:force_original_aspect_ratio=increase{color},crop={sw}:{sh},"
+            f"format=yuv420p10le,gblur=sigma=14,lutyuv=y='clip(val-70,64,940)',scale={W}:{H}:flags=bicubic,format=yuv420p[b{n}];"  # 10 бит: без ступенек на размытии
             f"[f{n}]scale={fw}:{fh}:flags=lanczos{color},crop='min(iw,{W})':'min(ih,{H})':"
-            f"x='min(max(iw*{fx}-ow/2,0),iw-ow)':y='min(max(ih*{fy}-oh/2,0),ih-oh)'[t{n}];"
+            f"x='min(max(iw*{fx}-ow/2,0),iw-ow)':y='min(max(ih*{fy}-oh/2,0),ih-oh)'{sharp}[t{n}];"
             f"[b{n}][t{n}]overlay=(W-w)/2:(H-h)/2")
 
 
@@ -170,7 +182,7 @@ def join(plan, m):
     return video, audio
 
 
-def graph(plan, total):
+def graph(plan, total, white=None):
     """Возвращает (входы, цепочки видео, цепочки звука). Видео заканчивается на [vc], звук на [am]."""
     fps, (W, H), clips = plan["fps"], plan["size"], plan["clips"]
     inputs, video, audio = [], [], []
@@ -200,9 +212,10 @@ def graph(plan, total):
     video += v
     audio += a
     last = "[vj]"
-    if plan["lut"]:
+    luts = "".join(f"lut3d=file={esc_path(x)}," for x in (white, plan["lut"]) if x)
+    if luts:
         # 10 бит: точнее, и обычный gbrp в ffmpeg 8.0 портит полосу у правого края
-        video.append(f"{last}scale=in_color_matrix=bt709:in_range=tv,format=gbrp10le,lut3d=file={esc_path(plan['lut'])},"
+        video.append(f"{last}scale=in_color_matrix=bt709:in_range=tv,format=gbrp10le,{luts}"
                      "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[vl]")
         last = "[vl]"
     logo = plan["logo"]
@@ -251,7 +264,6 @@ def render(plan, draft=False, log=print):
     """Собирает ролик. Возвращает путь к файлу."""
     total = to_frames(plan)
     fps, seconds = plan["fps"], total / plan["fps"]
-    inputs, video, audio = graph(plan, total)
     if plan["voiceover"]:
         words = [w for w in plan["voiceover"].get("words", []) if w["b"] <= seconds + 0.2]
     else:
@@ -260,11 +272,17 @@ def render(plan, draft=False, log=print):
     if text and not has_filter("ass"):
         raise UserError("в вашем ffmpeg нет фильтра ass (libass), титры не нарисовать. "
                         "macOS: brew install ffmpeg-full. Или соберите без титров, заголовка и призыва")
-    log("Измеряю громкость…")
-    norm = loudness(inputs, audio, plan["loudness"])
     out = os.path.abspath(plan["output"])
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with tempfile.TemporaryDirectory() as d:
+        white = None
+        if plan["white"]:
+            white = os.path.join(d, "white.cube")
+            with open(white, "w", encoding="utf-8") as f:
+                f.write(frame.white_cube(plan["white"]))
+        inputs, video, audio = graph(plan, total, white)
+        log("Измеряю громкость…")
+        norm = loudness(inputs, audio, plan["loudness"])
         if text:
             subs = os.path.join(d, "t.ass")
             with open(subs, "w", encoding="utf-8") as f:

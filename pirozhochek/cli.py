@@ -34,7 +34,8 @@ def style_args(p):
     p.add_argument("--cta", help="призыв в конце, например «Подпишись @ник»")
     p.add_argument("--music", help="файл музыки, под речью она станет тише")
     p.add_argument("--lut", help="цветовой фильтр: reels-clean, teal-orange, warm-film или файл .cube")
-    p.add_argument("--fit", default="auto", choices=["auto", "crop", "blur"], help="crop обрезает кадр до 9:16, blur размывает фон")
+    p.add_argument("--white-balance", action="store_true", help="убрать цветной оттенок с белого: сцена, экран, лампы")
+    p.add_argument("--fit", default="auto", choices=["auto", "crop", "blur"], help="auto сама находит говорящего, crop обрезает кадр, blur оставляет всё на размытом фоне")
     p.add_argument("--focus", help="где лицо в кадре: 0.5,0.4 (доли ширины и высоты)")
     p.add_argument("--format", default="9:16", choices=list(plan.FORMATS), help="9:16 для Reels и Shorts, 4:5 и 1:1 для ленты, 16:9 для YouTube")
     p.add_argument("--speed", type=float, default=1.0, help="скорость видео от 0.25 до 4")
@@ -86,7 +87,7 @@ def look(a):
     text = {k: v for k, v in (("font", a.font), ("accent", a.accent)) if v}
     return {"out_dir": a.out_dir, "pause": a.pause, "cut_pauses": not a.no_cut, "captions": not a.no_captions, "lang": a.lang,
             "model": a.model, "engine": a.engine, "replace": fixes, "fit": a.fit, "focus": focus, "zoom": a.zoom,
-            "format": a.format, "speed": a.speed, "logo": a.logo, "logo_position": a.logo_position,
+            "white_balance": a.white_balance, "format": a.format, "speed": a.speed, "logo": a.logo, "logo_position": a.logo_position,
             "transition": a.transition, "transition_seconds": a.transition_seconds, "title": a.title, "cta": a.cta,
             "music": os.path.abspath(os.path.expanduser(a.music)) if a.music else None, "lut": a.lut,
             "captions_style": text or None, "credit": False if a.no_credit else None}

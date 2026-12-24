@@ -7,9 +7,9 @@ import os
 from array import array
 from operator import mul
 
-from . import speech
+from . import frame, speech
 from .media import UserError, assets_dir, ffmpeg, find_videos, free_name, is_photo, probe, read_json, write_json
-from .render import CORNERS, TRANSITIONS, to_frames
+from .render import CORNERS, TRANSITIONS, cropped, to_frames
 
 WIN = 0.02
 FPS_OK = (24, 25, 30, 50, 60)
@@ -18,10 +18,10 @@ MOTIONS = ("in", "left", "out", "right")
 SHORT_MIN, SHORT_MAX = 5, 180
 DEFAULTS = {
     "transition": "none", "transition_seconds": 0.4, "logo": None, "voiceover": None, "original_volume": 0.15,
-    "size": [1080, 1920], "fps": 30, "punch": 1.06, "lut": None, "music": None, "music_volume": 0.25,
+    "size": [1080, 1920], "fps": 30, "punch": 1.06, "white": None, "lut": None, "music": None, "music_volume": 0.25,
     "loudness": -14, "credit": True, "title": None, "title_seconds": 3.0, "cta": None, "cta_seconds": 2.5,
-    "captions": {"on": True, "font": "Montserrat ExtraBold", "size": 100, "color": "#FFFFFF", "accent": "#FFD60A",
-                 "y": 0.70, "words": 3, "upper": True},
+    "captions": {"on": True, "font": "Montserrat ExtraBold", "size": 86, "color": "#FFFFFF", "accent": "#FFD60A",
+                 "y": 0.76, "words": 3, "upper": True},
 }
 
 
@@ -133,7 +133,7 @@ def words_for(path, d, lang, model, engine, log):
 def make(paths, out_dir=None, cut="", keep="", pause=0.45, cut_pauses=True, captions=True, lang="ru", model=None,
          engine="auto", replace=None, fit="auto", focus=None, zoom=1.0, log=print,
          captions_style=None, format="9:16", speed=1.0, photos=False, photo_seconds=None, voiceover=None,
-         logo=None, logo_position="top-right", name=None, **style):
+         logo=None, logo_position="top-right", name=None, white_balance=False, **style):
     """Создаёт план и сохраняет его в montage/. Возвращает (путь, план)."""
     files = find_videos(paths, photos)
     if format not in FORMATS:
@@ -148,7 +148,7 @@ def make(paths, out_dir=None, cut="", keep="", pause=0.45, cut_pauses=True, capt
     for k, v in style.items():
         if v is not None:
             plan[k] = v
-    if format == "16:9":  # в горизонтальном кадре на 70 % высоты грудь и руки, титры ставим ниже
+    if format == "16:9":  # в горизонтальном кадре титры ставим ниже
         plan["captions"]["y"] = 0.84
     plan["captions"].update(captions_style or {})
     plan["captions"]["on"] = bool(captions)
@@ -188,7 +188,14 @@ def make(paths, out_dir=None, cut="", keep="", pause=0.45, cut_pauses=True, capt
         clips.append({"file": path, "duration": round(info["duration"], 3),
                       "keep": [[round(a, 3), round(b, 3)] for a, b in parts],
                       "fit": fit, "focus": focus or [0.5, 0.5], "zoom": zoom, "speed": speed, "words": words})
+    if fit == "auto" and not focus and zoom == 1:
+        log("Выбираю кадр…")
+        clips = [x for c in clips for x in framed(c, plan)]
     plan["clips"] = clips
+    if white_balance:
+        plan["white"] = frame.white([[c["file"], *(c.get("keep") or [[0, 0]])[0], cropped(c.get("crop"))] for c in clips])
+        if not plan["white"]:
+            log("Баланс белого не изменён: в кадре мало светлых поверхностей")
     time_photos(plan, photo_seconds)
     name = name or os.path.splitext(os.path.basename(files[0]))[0]
     plan["output"] = free_name(os.path.join(d, f"{name}_reels.mp4"))
@@ -196,6 +203,23 @@ def make(paths, out_dir=None, cut="", keep="", pause=0.45, cut_pauses=True, capt
     check(plan)
     write_json(path, plan)
     return path, plan
+
+
+def framed(clip, plan):
+    """Кроп на говорящего для каждого плана исходника. Планы становятся отдельными клипами одного файла."""
+    if clip.get("photo"):
+        return [clip]
+    fps, keep = plan["fps"], clip["keep"]
+    first, last = int(keep[0][0] * fps), math.ceil(keep[-1][1] * fps)
+    out = []
+    # переход встал бы на каждую склейку исходника, поэтому с переходами клип остаётся одним
+    for a, b, crop in frame.analyse(clip["file"], probe(clip["file"]), first, last, fps, plan["size"], plan["transition"] == "none"):
+        a, b = a / fps, b / fps
+        parts = [[round(max(a, x), 3), round(min(b, y), 3)] for x, y in keep if min(b, y) - max(a, x) >= 0.07]
+        if parts:
+            words = [w for w in clip["words"] if a <= (w["a"] + w["b"]) / 2 < b]
+            out.append({**clip, "keep": parts, "words": words, **({"crop": crop} if crop else {})})
+    return out or [clip]
 
 
 def time_photos(plan, seconds=None):
@@ -293,6 +317,10 @@ def check(plan):
                 bad.append(f"клип {n}: неверный отрезок {a}–{b}")
         if c.get("fit", "auto") not in ("auto", "crop", "blur"):
             bad.append(f"клип {n}: fit может быть auto, crop или blur")
+        if c.get("crop"):
+            x, y, w, h = c["crop"] if len(c["crop"]) == 4 else (-1, 0, 0, 0)
+            if min(x, y) < 0 or min(w, h) < 0.05 or max(x + w, y + h) > 1.001:
+                bad.append(f"клип {n}: crop это [x, y, ширина, высота] в долях от 0 до 1")
         if not 0.25 <= c.get("speed", 1) <= 4:
             bad.append(f"клип {n}: speed от 0.25 до 4")
         if not 0 <= c.get("volume", 1) <= 3:
@@ -315,6 +343,8 @@ def check(plan):
         bad.append(f"нет файла озвучки {plan['voiceover'].get('file')}")
     if plan["music"] and not os.path.isfile(plan["music"]):
         bad.append(f"нет файла музыки {plan['music']}")
+    if plan["white"] and not (len(plan["white"]) == 3 and all(0.2 < x <= 1 for x in plan["white"])):
+        bad.append("white: цвет светлой поверхности [r, g, b] от 0.2 до 1 или null")
     if plan["lut"]:
         plan["lut"] = find_lut(plan["lut"])
     if bad:
@@ -333,7 +363,7 @@ def find_lut(name):
 
 
 def summary(plan):
-    src = sum(c.get("duration", 0) for c in plan["clips"])
+    src = sum({(c["file"], n if c.get("photo") else 0): c.get("duration", 0) for n, c in enumerate(plan["clips"])}.values())
     out = to_frames(plan) / plan["fps"]
     voice = plan["voiceover"]
     r = {"source_seconds": round(src, 1), "result_seconds": round(out, 1),
@@ -345,9 +375,11 @@ def summary(plan):
 
 
 def face_source(plan):
-    """Исходник и его отрезки, с которыми честно сравнивать цвет кожи: первый клип, если он в ролике один."""
-    c = plan["clips"][0]
-    return (c["file"], c["keep"]) if len(plan["clips"]) == 1 and not c.get("photo") else ()
+    """Исходник и его отрезки с кропом, с которыми честно сравнивать цвет кожи: если ролик собран из одного видео."""
+    clips = plan["clips"]
+    if len({c["file"] for c in clips}) > 1 or clips[0].get("photo"):
+        return ()
+    return clips[0]["file"], [[a, b, c.get("crop")] for c in clips for a, b in c["keep"]]
 
 
 def text_of(words):

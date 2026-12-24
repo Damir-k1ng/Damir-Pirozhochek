@@ -8,6 +8,7 @@ import re
 
 from .media import UserError, ffmpeg, probe
 from .plan import FORMATS
+from .render import cropped
 
 
 def frames(path, count=12, out=None, start=0.0, end=None, cols=4, width=270):
@@ -33,15 +34,15 @@ def skin(path, spans=None, count=10):
     """Средний тон кожи (Cb, Cr) и яркость по пикселям телесного цвета. None, если кожи в кадре мало.
 
     spans: отрезки, которые вошли в ролик. Берём отдельные кадры, чтобы не читать часовой исходник целиком."""
-    spans = spans or [[0, probe(path)["duration"]]]
-    step, raw = sum(b - a for a, b in spans) / count, b""
+    spans = [[*s, None][:3] for s in spans or [[0, probe(path)["duration"]]]]
+    step, raw = sum(b - a for a, b, _ in spans) / count, b""
     for i in range(count):
         at = step * (i + 0.5)
-        for a, b in spans:
+        for a, b, crop in spans:
             if at < b - a:
                 break
             at -= b - a
-        raw += ffmpeg("-ss", f"{a + at:.3f}", "-i", path, "-an", "-frames:v", "1", "-vf", "scale=96:96,format=yuv444p",
+        raw += ffmpeg("-ss", f"{a + at:.3f}", "-i", path, "-an", "-frames:v", "1", "-vf", cropped(crop) + "scale=96:96,format=yuv444p",
                       "-f", "rawvideo", "-")[0]
     n = 96 * 96
     acc, total = [0, 0, 0], 0
