@@ -216,6 +216,38 @@ class Montage(unittest.TestCase):
         self.assertIsNone(check.skin(path, [[0, 2.5]]))
         self.assertGreater(check.skin(path, [[3.2, 4], [5, 5.8]])[2], 140)
 
+    def stage(self):
+        """Сцена 640x360 с чёрными полями: человек машет руками слева, справа неподвижная стена цвета кожи, на 2-й секунде другой план."""
+        path = os.path.join(self.tmp.name, "stage.mp4")
+        skin = "drawbox=c=0xE0A080:t=fill"
+        ff("-f", "lavfi", "-i", "color=0xD0C0F0:s=640x360:r=30:d=4", "-f", "lavfi", "-i", "color=0xE0A080:s=60x90:r=30:d=4", "-filter_complex",
+           f"[0]{skin}:x=520:y=0:w=50:h=360[a];[a][1]overlay=x='if(lt(t,2),150,350)+12*sin(12*t)':y=60[b];"
+           "[b]drawbox=x=0:y=0:w=60:h=360:c=black:t=fill,drawbox=x=580:y=0:w=60:h=360:c=black:t=fill,"
+           "drawbox=x=60:y=200:w=460:h=160:c=0x203040:t=fill:enable='gte(t,2)'",
+           "-pix_fmt", "yuv420p", path)
+        return path
+
+    def test_auto_frame_finds_speaker(self):
+        _, p = self.make([self.stage()], format="9:16")
+        self.assertEqual([c["keep"][0] for c in p["clips"]], [[0.0, 2.0], [2.0, 4.0]])
+        for c, face in zip(p["clips"], (180, 380)):
+            x, _, w, h = c["crop"]
+            self.assertAlmostEqual(w * 640, 360, delta=2)  # квадрат
+            self.assertGreaterEqual(x * 640, 60)           # без чёрного поля
+            self.assertLess(abs((x + w / 2) * 640 - max(face, 60 + 180)), 25)
+        out = self.render(p)
+        self.assertAlmostEqual(media.probe(out)["duration"], 4.0, delta=0.05)
+        self.assertEqual(len(plan.face_source(p)[1]), 2)
+        _, p = self.make([self.stage()], fit="blur")       # выбор человека важнее автоматики
+        self.assertNotIn("crop", p["clips"][0])
+
+    def test_white_balance(self):
+        _, p = self.make([self.stage()], white_balance=True)
+        out = self.render(p, punch=1.0)
+        rgb = read(["-i", out, "-f", "rawvideo", "-pix_fmt", "rgb24"], np.uint8).reshape(-1, 320, 180, 3)
+        wall = rgb[10, 80:90, 150:170].mean(axis=(0, 1))
+        self.assertLess(wall.max() - wall.min(), 8, wall)  # сиреневая стена стала серой
+
     def test_photos_in_folder_with_video(self):
         d, _, _ = self.story(1)
         ff("-i", self.mute, "-c", "copy", os.path.join(d, "1.mp4"))
